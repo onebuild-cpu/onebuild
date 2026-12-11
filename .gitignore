@@ -1,47 +1,27 @@
-# Environment files
+storage/
 .env
 .env.local
 .env.production
-
-# Allow the database folder and SQL files
-!database/
-!database/initial_database.sql
-
-# Database backups
-*.dump
-
-# Logs
-logs/*.log
 *.log
-
-# Cache files
-cache/
-tmp/
-bin/*.md
-
-# IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS files
 .DS_Store
 Thumbs.db
 
-# Vendor dependencies
-vendor/
+bin/scraper/.venv/
+bin/scraper/.profiles/
+bin/scraper/__pycache__/
+bin/scraper/*.csv
+bin/scraper/*.xlsx
 
-# User uploads (optional - you might want to track some)
-public/uploads/media/*
-!public/uploads/media/.htaccess
-!public/uploads/media/noimage*.webp
+.venv/
+*.zip
 
-# Backup files
-*.bak
-*.backup
+.venv/
+*.zip
 
-# Security audit files (remove after review)
-public/security-audit-report.php
-public/test-*.html
-public/test-*.php
+# Local artifacts
+dumps/
+check-tickets.ps1
+database/backup_*.sql
+.env-example.local
+
+public/error_log

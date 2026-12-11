@@ -7,7 +7,15 @@ namespace App\Core;
 
 class Validator {
     /**
-     * Sanitize string input
+     * Sanitize a string input.
+     *
+     * IMPORTANT: $allowHtml = true is NOT a safe HTML filter. It only skips
+     * strip_tags(). Callers MUST pass the result through a proper HTML
+     * sanitizer (e.g. App\Core\RichText::clean()) before printing, or the
+     * value must only be writable by root users.
+     *
+     * For plain text (default), strip_tags() plus NUL-byte removal is used.
+     * Length is measured with mb_* so UTF-8 is preserved.
      */
     public static function sanitize(string $input, int $maxLength = 255, bool $allowHtml = false): string {
         $input = trim($input);
@@ -19,9 +27,9 @@ class Validator {
         // Remove null bytes
         $input = str_replace("\0", '', $input);
         
-        // Limit length
-        if (strlen($input) > $maxLength) {
-            $input = substr($input, 0, $maxLength);
+        // Limit length (mbstring-aware so UTF-8 is never cut mid-byte).
+        if (mb_strlen($input, 'UTF-8') > $maxLength) {
+            $input = mb_substr($input, 0, $maxLength, 'UTF-8');
         }
         
         return $input;
@@ -245,10 +253,14 @@ class Validator {
             $errors[] = 'File extension not allowed';
         }
         
+        $mimeValue = null;
+        if (isset($mime)) {
+            $mimeValue = $mime;
+        }
         return [
             'valid' => empty($errors),
             'errors' => $errors,
-            'mime' => $mime ?? null,
+            'mime' => $mimeValue,
             'extension' => $ext,
         ];
     }
@@ -262,8 +274,14 @@ class Validator {
         $validated = [];
         
         foreach ($rules as $field => $fieldRules) {
-            $value = $data[$field] ?? null;
-            $required = $fieldRules['required'] ?? false;
+            $value = null;
+            if (isset($data[$field])) {
+                $value = $data[$field];
+            }
+            $required = false;
+            if (isset($fieldRules['required'])) {
+                $required = $fieldRules['required'];
+            }
             
             if ($required && !self::required($value)) {
                 $errors[$field] = ucfirst($field) . ' is required';
@@ -294,17 +312,35 @@ class Validator {
                         }
                         break;
                     case 'int':
-                        $min = $fieldRules['min'] ?? null;
-                        $max = $fieldRules['max'] ?? null;
+                        $min = null;
+                        if (isset($fieldRules['min'])) {
+                            $min = $fieldRules['min'];
+                        }
+                        $max = null;
+                        if (isset($fieldRules['max'])) {
+                            $max = $fieldRules['max'];
+                        }
                         if (!self::integer($value, $min, $max)) {
-                            $errors[$field] = 'Must be a valid integer' . 
-                                ($min !== null ? " >= $min" : '') . 
-                                ($max !== null ? " <= $max" : '');
+                            $minText = '';
+                            if ($min !== null) {
+                                $minText = " >= $min";
+                            }
+                            $maxText = '';
+                            if ($max !== null) {
+                                $maxText = " <= $max";
+                            }
+                            $errors[$field] = 'Must be a valid integer' . $minText . $maxText;
                         }
                         break;
                     case 'string':
-                        $min = $fieldRules['min'] ?? 0;
-                        $max = $fieldRules['max'] ?? 255;
+                        $min = 0;
+                        if (isset($fieldRules['min'])) {
+                            $min = $fieldRules['min'];
+                        }
+                        $max = 255;
+                        if (isset($fieldRules['max'])) {
+                            $max = $fieldRules['max'];
+                        }
                         if (!self::length($value, $min, $max)) {
                             $errors[$field] = "Must be between $min and $max characters";
                         }
@@ -316,7 +352,11 @@ class Validator {
             if (isset($fieldRules['callback']) && is_callable($fieldRules['callback'])) {
                 $result = $fieldRules['callback']($value);
                 if ($result !== true) {
-                    $errors[$field] = is_string($result) ? $result : 'Validation failed';
+                    $errorMessage = 'Validation failed';
+                    if (is_string($result)) {
+                        $errorMessage = $result;
+                    }
+                    $errors[$field] = $errorMessage;
                 }
             }
             
@@ -328,7 +368,15 @@ class Validator {
             }
             
             // Sanitize
-            $validated[$field] = self::sanitize($value, $fieldRules['max'] ?? 255, $fieldRules['allow_html'] ?? false);
+            $sanitizeMax = 255;
+            if (isset($fieldRules['max'])) {
+                $sanitizeMax = $fieldRules['max'];
+            }
+            $sanitizeAllowHtml = false;
+            if (isset($fieldRules['allow_html'])) {
+                $sanitizeAllowHtml = $fieldRules['allow_html'];
+            }
+            $validated[$field] = self::sanitize($value, $sanitizeMax, $sanitizeAllowHtml);
         }
         
         return [

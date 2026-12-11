@@ -1,9 +1,13 @@
-Options -Indexes
+Options -Indexes -FollowSymLinks +SymLinksIfOwnerMatch
 
 <IfModule mod_headers.c>
     # Remove server identification
     Header unset X-Powered-By
     
+    # Security headers for all responses, including static files served without PHP
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" env=HTTPS
+
     # Default no-cache for dynamic content
     Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
     Header set Pragma "no-cache"
@@ -13,8 +17,22 @@ Options -Indexes
     <FilesMatch "\.(css|js|jpg|jpeg|png|gif|webp|svg|ico|woff|woff2|ttf|eot)$">
         Header set Cache-Control "public, max-age=86400"
     </FilesMatch>
+</IfModule>
 
-    # Security headers are handled by PHP FrameworkHeader.php
+# Return 410 Gone immediately for legacy WordPress & WooCommerce paths
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Legacy WordPress directories & files
+    RewriteRule ^wp-(content|admin|includes)/ - [G,L]
+    RewriteRule ^xmlrpc\.php$ - [G,L]
+
+    # Legacy WooCommerce product & taxonomy paths
+    RewriteRule ^(produk|product|product-category|product-tag|tag)/ - [G,L]
+
+    # Legacy WordPress REST API query strings
+    RewriteCond %{QUERY_STRING} (^|&)rest_route= [NC]
+    RewriteRule ^ - [G,L]
 </IfModule>
 
 # Simple compression
@@ -27,24 +45,16 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
     
-    # Deny access to sensitive folders outside public/
+    # Deny access to sensitive folders
     RewriteRule ^(app|backup|config|process|vendor|views)(/.*)?$ - [F,L]
 
-    # If someone visits /public/... redirect to root
-    RewriteCond %{THE_REQUEST} \s/public/([^\s?]*) [NC]
-    RewriteRule ^public/(.*)$ /$1 [L,R=301]
-
-    # Allow direct access to existing files and folders (CSS, JS, fonts, images, etc.)
+    # Allow direct access to existing files and folders
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # Redirect Trailing Slashes If Not A Folder...
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^(.*)/$ /$1 [L,R=301]
-
-    # Handle Front Controller (all other requests go to index.php)
-    RewriteRule ^ index.php [L,QSA]
+    # Handle Front Controller
+    RewriteRule ^ index.php [L]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
@@ -52,7 +62,12 @@ Options -Indexes
 </IfModule>
 
 # Prevent access to sensitive files
-<FilesMatch "\.(htaccess|htpasswd|ini|log|sh|inc|bak|sql)$">
-    Order Allow,Deny
-    Deny from all
+<FilesMatch "(^\.env|\.(htaccess|htpasswd|ini|log|sh|inc|bak|sql)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
 </FilesMatch>

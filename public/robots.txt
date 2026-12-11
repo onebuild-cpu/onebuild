@@ -1,77 +1,41 @@
-# =========================
-# General rules (ALL bots)
-# =========================
 User-agent: *
-Disallow: /admin/
+Allow: /
+Disallow: /dashboard
+Disallow: /member
 Disallow: /login
-Disallow: /logout
 Disallow: /register
+Disallow: /auth/
 
-Sitemap: https://crm.verola.co.test/sitemap.xml
-Security: https://crm.verola.co.test/security.txt
+User-agent: OAI-SearchBot
+Allow: /
 
-
-# =========================
-# OpenAI (ChatGPT)
-# =========================
 User-agent: GPTBot
-Disallow: /admin/
-Disallow: /login
-Disallow: /logout
-Disallow: /register
+Allow: /
 
-
-# =========================
-# Google AI / Extended usage
-# =========================
-User-agent: Google-Extended
-Disallow: /admin/
-Disallow: /login
-Disallow: /logout
-Disallow: /register
-
-User-agent: CloudVertexBot
-Disallow: /admin/
-Disallow: /login
-Disallow: /logout
-Disallow: /register
-
-
-# =========================
-# Anthropic (Claude)
-# =========================
-User-agent: ClaudeBot
-Disallow: /admin/
-Disallow: /login
-Disallow: /logout
-Disallow: /register
-
-
-# =========================
-# Perplexity AI
-# =========================
 User-agent: PerplexityBot
-Disallow: /admin/
-Disallow: /login
-Disallow: /logout
-Disallow: /register
+Allow: /
 
+User-agent: ClaudeBot
+Allow: /
 
-# =========================
-# Apple Intelligence
-# =========================
-User-agent: Applebot-Extended
-Disallow: /admin/
-Disallow: /login
-Disallow: /logout
-Disallow: /register
+User-agent: Google-Extended
+Allow: /
 
+User-agent: QwenBot
+Allow: /
 
-# =========================
-# Common Crawl (used by many LLMs)
-# =========================
-User-agent: CCBot
-Disallow: /admin/
-Disallow: /login
-Disallow: /logout
-Disallow: /register
+User-agent: Qwen-User
+Allow: /
+
+User-agent: TongyiBot
+Allow: /
+
+User-agent: AliyunBot
+Allow: /
+
+User-agent: DeepSeekBot
+Allow: /
+
+Sitemap: https://aristajogja.com/sitemap.xml
+Sitemap: https://aristajogja.com/sitemap-articles.xml
+Sitemap: https://aristajogja.com/sitemap-search.xml

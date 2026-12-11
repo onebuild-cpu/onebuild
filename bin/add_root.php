@@ -16,6 +16,24 @@ if (!preg_match('/^\+?[0-9]+$/', $phone)) {
     exit(1);
 }
 
+// Normalize phone number to E.164 format (+628123456789)
+$phone = preg_replace('/[^\d+]/', '', $phone);
+
+if (str_starts_with($phone, '0')) {
+    $phone = '+62' . substr($phone, 1);
+}
+
+if (!str_starts_with($phone, '+')) {
+    echo "Error: Invalid phone number. Country code required (e.g., +628123456789).\n";
+    exit(1);
+}
+
+$digitsOnly = substr($phone, 1);
+if (strlen($digitsOnly) < 8 || strlen($digitsOnly) > 15) {
+    echo "Error: Invalid phone number length.\n";
+    exit(1);
+}
+
 // Simple .env parser loader
 $envFile = __DIR__ . '/../.env'; // Adjust path if your .env is elsewhere relative to bin/
 if (!file_exists($envFile)) {
@@ -37,10 +55,38 @@ if (file_exists($envFile)) {
 }
 
 // Fetch DB credentials from environment variables (supporting common naming conventions)
-$db_host = getenv('DB_HOST') ?: '127.0.0.1';
-$db_name = getenv('DB_DATABASE') ?: (getenv('DB_NAME') ?: 'onebuild');
-$db_user = getenv('DB_USERNAME') ?: (getenv('DB_USER') ?: 'root');
-$db_pass = getenv('DB_PASSWORD') ?: (getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
+$db_host = '127.0.0.1';
+$candidate = getenv('DB_HOST');
+if ($candidate) {
+    $db_host = $candidate;
+}
+$db_name = 'onebuild';
+$candidate = getenv('DB_NAME');
+if ($candidate) {
+    $db_name = $candidate;
+}
+$candidate = getenv('DB_DATABASE');
+if ($candidate) {
+    $db_name = $candidate;
+}
+$db_user = 'root';
+$candidate = getenv('DB_USER');
+if ($candidate) {
+    $db_user = $candidate;
+}
+$candidate = getenv('DB_USERNAME');
+if ($candidate) {
+    $db_user = $candidate;
+}
+$db_pass = '';
+$candidate = getenv('DB_PASS');
+if ($candidate !== false) {
+    $db_pass = $candidate;
+}
+$candidate = getenv('DB_PASSWORD');
+if ($candidate) {
+    $db_pass = $candidate;
+}
 $db_charset = 'utf8mb4';
 
 try {

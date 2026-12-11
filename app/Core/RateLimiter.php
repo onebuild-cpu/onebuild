@@ -21,19 +21,31 @@ class RateLimiter
      */
     private static array $limits = [
         'login'          => ['max' => 5, 'window' => 300],
+        'login_ip'       => ['max' => 30, 'window' => 300],
         'register'       => ['max' => 3, 'window' => 3600],
         'password_reset' => ['max' => 3, 'window' => 3600],
         'api'            => ['max' => 60, 'window' => 60],
+        'admin_write' => ['max' => 30, 'window' => 60],
+        'ai_search' => ['max' => 20, 'window' => 60],
     ];
 
+    /**
+     * Store the database connection used for rate limiting.
+     */
     public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;
     }
 
+    /**
+     * Return whether an action is allowed and its remaining attempts.
+     */
     public function check(string $key, string $action = 'login'): array
     {
-        $config = self::$limits[$action] ?? ['max' => 10, 'window' => 60];
+        $config = ['max' => 10, 'window' => 60];
+        if (isset(self::$limits[$action])) {
+            $config = self::$limits[$action];
+        }
         $maxAttempts = $config['max'];
         $window      = $config['window'];
 
@@ -63,9 +75,15 @@ class RateLimiter
         return ['allowed' => $allowed, 'remaining' => $remaining, 'retry_after' => $retryAfter];
     }
 
+    /**
+     * Record one attempt for the given key and action.
+     */
     public function record(string $key, string $action = 'login'): void
     {
-        $config = self::$limits[$action] ?? ['max' => 10, 'window' => 60];
+        $config = ['max' => 10, 'window' => 60];
+        if (isset(self::$limits[$action])) {
+            $config = self::$limits[$action];
+        }
         $window = $config['window'];
         $bucket = $this->getIdentifier($key);
         $row = $this->fetchRow($bucket, $action);
@@ -94,12 +112,18 @@ class RateLimiter
         $stmt->execute(['bucket' => $bucket, 'action' => $action]);
     }
 
+    /**
+     * Check the limit and record an attempt, throwing when exceeded.
+     */
     public function consume(string $key, string $action = 'login'): void
     {
         $result = $this->check($key, $action);
 
         if (!$result['allowed']) {
-            $retryAfter = $result['retry_after'] ?? 60;
+            $retryAfter = 60;
+            if (isset($result['retry_after'])) {
+                $retryAfter = $result['retry_after'];
+            }
 
             if (class_exists(SecurityLogger::class)) {
                 $logger = new SecurityLogger();
@@ -116,6 +140,9 @@ class RateLimiter
         $this->record($key, $action);
     }
 
+    /**
+     * Clear all recorded attempts for the given key and action.
+     */
     public function clear(string $key, string $action = 'login'): void
     {
         $bucket = $this->getIdentifier($key);
@@ -137,7 +164,10 @@ class RateLimiter
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(['bucket' => $bucket, 'action' => $action]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row === false ? null : $row;
+        if ($row === false) {
+            return null;
+        }
+        return $row;
     }
 
     /**
@@ -158,7 +188,10 @@ class RateLimiter
 
         // For generic actions, use IP + User Agent.
         // SECURE DEFAULT: Only trust REMOTE_ADDR to prevent header spoofing.
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $ip = 'unknown';
+        if (isset($_SERVER['REMOTE_ADDR'])) {
+            $ip = $_SERVER['REMOTE_ADDR'];
+        }
         
         /* 
          * OPTIONAL: If you are strictly behind a trusted reverse proxy (like Cloudflare), 
@@ -171,7 +204,10 @@ class RateLimiter
          * }
          */
 
-        $ua = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+        $ua = 'unknown';
+        if (isset($_SERVER['HTTP_USER_AGENT'])) {
+            $ua = $_SERVER['HTTP_USER_AGENT'];
+        }
         return hash('sha256', 'ip:' . $ip . '|' . $ua);
     }
 }

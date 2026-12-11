@@ -14,6 +14,18 @@ class UserModel extends Model {
         }
         return PASSWORD_DEFAULT;
     }
+
+    /**
+     * Return a real password hash that matches no password.
+     * Used so a login for an unknown account takes as long as one for a known account.
+     */
+    private function dummyPasswordHash(): string
+    {
+        if (defined('PASSWORD_ARGON2ID')) {
+            return '$argon2id$v=19$m=65536,t=4,p=1$aHYwTU84WkQ3dnVMUUVKMQ$RvrcfERedDJyievMOtsZJGg6E0V7elwZ9t7HuHVllyY';
+        }
+        return '$2y$10$MgbiyvYtI0YI67WdQZRbcO8XzsBFnqzDtf2TRZ/YzubhKOPShmTWe';
+    }
     
     /**
      * Normalize phone number to E.164 format (+628123456789)
@@ -43,6 +55,9 @@ class UserModel extends Model {
         return $phone;
     }
 
+        /**
+         * Register a staff or user account with a hashed password.
+         */
         public function register(string $phone, string $plainPassword, string $role = 'user'): int {
         // Validate password
         if (strlen($plainPassword) < 8) {
@@ -86,7 +101,7 @@ class UserModel extends Model {
             $phone = $this->normalizePhone($phone);
         } catch (Exception $e) {
             // Fail securely: use a dummy hash to prevent timing attacks
-            password_verify($plainPassword, '$argon2id$v=19$m=65536,t=4,p=1$ZmFrZQ$ZmFrZQ');
+            password_verify($plainPassword, $this->dummyPasswordHash());
             return null;
         }
 
@@ -94,7 +109,10 @@ class UserModel extends Model {
         
         // SECURITY: Prevent Timing Attacks (User Enumeration)
         // If the user doesn't exist, we still run password_verify against a dummy hash.
-        $hashToVerify = $user ? $user['password'] : '$argon2id$v=19$m=65536,t=4,p=1$ZmFrZQ$ZmFrZQ';
+        $hashToVerify = $this->dummyPasswordHash();
+        if ($user) {
+            $hashToVerify = $user['password'];
+        }
         
         // CRITICAL FIX: Execute password_verify FIRST. 
         // If we put it inside `if ($user && ...)`, PHP's short-circuit evaluation 
@@ -120,14 +138,23 @@ class UserModel extends Model {
         return null;
     }
 
+    /**
+     * Find one staff account by phone number.
+     */
     public function findByPhone(string $phone): ?array {
         return $this->queryOne("SELECT * FROM {$this->table} WHERE phone = ?", [$phone]);
     }
 
+    /**
+     * Find one staff account by id.
+     */
     public function findById(int $id): ?array {
         return $this->queryOne("SELECT * FROM {$this->table} WHERE id = ?", [$id]);
     }
 
+    /**
+     * Update or clear the username of a staff account.
+     */
     public function updateUsername(int $id, string $username): bool {
         $username = trim($username);
 
@@ -171,6 +198,23 @@ class UserModel extends Model {
         return $this->update($id, ['password' => $hash]);
     }
 
+    /**
+     * Reset a user's password without requiring the current password.
+     */
+    public function resetPassword(int $id, string $newPassword): bool
+    {
+        $check = \App\Core\Validator::passwordStrength($newPassword);
+        if (!$check['valid']) {
+            throw new Exception(implode('; ', $check['errors']));
+        }
+
+        $hash = password_hash($newPassword, $this->passwordAlgorithm());
+        return $this->update($id, ['password' => $hash]);
+    }
+
+    /**
+     * Update the avatar path of a staff account.
+     */
     public function updateAvatar(int $id, string $avatarPath): bool {
         return $this->update($id, ['avatar' => $avatarPath]);
     }

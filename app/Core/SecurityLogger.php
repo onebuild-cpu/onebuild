@@ -10,6 +10,9 @@ class SecurityLogger {
     private string $logFile;
     private int $maxFileSize = 10485760; // 10MB
 
+    /**
+     * Prepare the security log directory and file.
+     */
     public function __construct() {
         $baseDir = __DIR__ . '/../../storage/logs/security';
         $this->logDir = $baseDir;
@@ -26,18 +29,37 @@ class SecurityLogger {
         }
     }
 
+    /**
+     * Append one structured security event to the log file.
+     */
     public function log(string $level, string $event, array $details = []): void {
+        $userAgent = 'unknown';
+        if (isset($_SERVER['HTTP_USER_AGENT'])) {
+            $userAgent = $_SERVER['HTTP_USER_AGENT'];
+        }
+        $userId = null;
+        if (isset($_SESSION['user_id'])) {
+            $userId = $_SESSION['user_id'];
+        }
+        $requestUri = '';
+        if (isset($_SERVER['REQUEST_URI'])) {
+            $requestUri = $_SERVER['REQUEST_URI'];
+        }
+        $method = '';
+        if (isset($_SERVER['REQUEST_METHOD'])) {
+            $method = $_SERVER['REQUEST_METHOD'];
+        }
         $entry = [
             'timestamp' => date('c'),
             'level' => strtoupper($level),
             'event' => $event,
             'ip' => $this->getClientIp(),
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'unknown',
-            'user_id' => $_SESSION['user_id'] ?? null,
+            'user_agent' => $userAgent,
+            'user_id' => $userId,
             'session_id' => session_id(),
             'details' => $details,
-            'request_uri' => $_SERVER['REQUEST_URI'] ?? '',
-            'method' => $_SERVER['REQUEST_METHOD'] ?? '',
+            'request_uri' => $requestUri,
+            'method' => $method,
         ];
 
         $json = json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
@@ -53,33 +75,58 @@ class SecurityLogger {
         @chmod($this->logFile, 0640);
     }
 
+    /**
+     * Log a suspicious event with its explanatory message.
+     */
     public function logSuspicious(string $event, string $message, array $details = []): void {
         $details['message'] = $message;
         $this->log('warning', $event, $details);
     }
 
+    /**
+     * Log an informational security event.
+     */
     public function logInfo(string $event, array $details = []): void {
         $this->log('info', $event, $details);
     }
 
+    /**
+     * Log an error event with its explanatory message.
+     */
     public function logError(string $event, string $message, array $details = []): void {
         $details['message'] = $message;
         $this->log('error', $event, $details);
     }
 
+    /**
+     * Log an authentication attempt and whether it succeeded.
+     */
     public function logAuth(string $event, bool $success, array $details = []): void {
         $details['success'] = $success;
-        $this->log($success ? 'info' : 'warning', 'auth_' . $event, $details);
+        $logLevel = 'warning';
+        if ($success) {
+            $logLevel = 'info';
+        }
+        $this->log($logLevel, 'auth_' . $event, $details);
     }
 
     private function getClientIp(): string {
+        $ip = 'unknown';
+        if (isset($_SERVER['REMOTE_ADDR'])) {
+            $ip = (string) $_SERVER['REMOTE_ADDR'];
+        }
+
+        // Forwarded headers can be forged by the client, so they are logged as a hint only.
         $headers = ['HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CLIENT_IP'];
         foreach ($headers as $header) {
             if (!empty($_SERVER[$header])) {
-                $ips = explode(',', $_SERVER[$header]);
-                return trim($ips[0]);
+                $hint = preg_replace('/[^0-9a-fA-F:., ]/', '', (string) $_SERVER[$header]);
+                if ($hint !== null && $hint !== '') {
+                    return $ip . ' [forwarded: ' . substr($hint, 0, 100) . ']';
+                }
             }
         }
-        return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+
+        return $ip;
     }
 }

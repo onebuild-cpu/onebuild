@@ -94,7 +94,9 @@ class CsrfProtection {
         $token = '';
 
         // 1. Prefer the token submitted in a form body.
-        if (isset($_POST['csrf'])) {
+        if (isset($_POST['csrf_token'])) {
+            $token = $_POST['csrf_token'];
+        } elseif (isset($_POST['csrf'])) {
             $token = $_POST['csrf'];
         }
 
@@ -119,7 +121,9 @@ class CsrfProtection {
         if (!self::checkRequest()) {
             // Re-read the submitted token for logging — POST body or header only.
             $token = '';
-            if (isset($_POST['csrf'])) {
+            if (isset($_POST['csrf_token'])) {
+                $token = $_POST['csrf_token'];
+            } elseif (isset($_POST['csrf'])) {
                 $token = $_POST['csrf'];
             } elseif (isset($_SERVER['HTTP_X_CSRF_TOKEN'])) {
                 $token = $_SERVER['HTTP_X_CSRF_TOKEN'];
@@ -129,9 +133,17 @@ class CsrfProtection {
                 $sessionToken = $_SESSION[self::$tokenName];
             }
             
+            $submittedStatus = 'missing';
+            if ($token) {
+                $submittedStatus = 'present';
+            }
+            $sessionStatus = 'missing';
+            if ($sessionToken) {
+                $sessionStatus = 'present';
+            }
             $errorDetails = [
-                'submitted_token' => $token ? 'present' : 'missing',
-                'session_token' => $sessionToken ? 'present' : 'missing',
+                'submitted_token' => $submittedStatus,
+                'session_token' => $sessionStatus,
                 'token_expired' => false,
                 'referer' => 'none',
                 'user_agent' => 'none'

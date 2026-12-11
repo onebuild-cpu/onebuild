@@ -1,4 +1,8 @@
 /* Dashboard Sidebar Styles */
+:root {
+    --arista-navy: #16325B;
+    --arista-navy-dark: #0F2444;
+}
 .sidebar {
     min-height: calc(100vh - 56px);
     border-right: 1px solid #dee2e6;
@@ -18,8 +22,8 @@
 
 .sidebar .nav-link:hover,
 .sidebar .nav-link.active {
-    color: #0d6efd;
-    background-color: rgba(13, 110, 253, 0.1);
+    color: var(--arista-navy);
+    background-color: rgba(22, 50, 91, 0.1);
 }
 
 .sidebar .nav-link i {
@@ -233,4 +237,16 @@ main {
 /* Table column width utilities */
 .col-width-120 {
     width: 120px;
+}
+
+/* Layout: keep wide dashboard content inside an internal scroll area
+   instead of letting the page-level overflow clip cut it off. */
+.main-content {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.container-fluid > .row,
+.container-fluid > .row > [class*="col-"] {
+    min-width: 0;
 }

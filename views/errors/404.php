@@ -2,7 +2,7 @@
 <?php require_once __DIR__ . '/../layouts/navbar.php'; ?>
 
 <div class="container">
-    <h1>Error 404</h1>
+    <h1>Kesalahan 404</h1>
 </div>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>

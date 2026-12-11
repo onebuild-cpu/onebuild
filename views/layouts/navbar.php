@@ -1,14 +1,85 @@
 <?php
-$requestUri = $GLOBALS['requestUri'] ?? '';
+$requestUri = '';
+if (isset($GLOBALS['requestUri'])) {
+    $requestUri = $GLOBALS['requestUri'];
+}
 // $requestUri is trimmed (no leading/trailing slashes): 'login', 'register', 'dashboard', 'dashboard/profile', '' (home)
+
+$navUsername = 'Pengguna';
+if (isset($_SESSION['username']) && $_SESSION['username'] !== '') {
+    $navUsername = $_SESSION['username'];
+} elseif (isset($_SESSION['phone']) && $_SESSION['phone'] !== '') {
+    $navUsername = $_SESSION['phone'];
+}
+
+$navPhone = '';
+if (isset($_SESSION['phone'])) {
+    $navPhone = $_SESSION['phone'];
+}
+
+$isLoggedIn = false;
+if (isset($_SESSION['user_id']) && $_SESSION['user_id'] != 0) {
+    $isLoggedIn = true;
+}
+
+$navRole = '';
+if (isset($_SESSION['role'])) {
+    $navRole = $_SESSION['role'];
+}
+
+$isVisitor = false;
+if ($isLoggedIn && $navRole === 'visitor') {
+    $isVisitor = true;
+}
+
+$navDisplay = $navUsername;
+$navContact = $navPhone;
+
+if ($isVisitor) {
+    $navDisplay = '';
+    if (isset($_SESSION['username'])) {
+        $navDisplay = $_SESSION['username'];
+    } else {
+        if (isset($_SESSION['email'])) {
+            $navDisplay = $_SESSION['email'];
+        }
+    }
+
+    $navContact = '';
+    if (isset($_SESSION['username'])) {
+        if (isset($_SESSION['email'])) {
+            $navContact = $_SESSION['email'];
+        }
+    }
+}
+
+$dashboardActive = '';
+if (stripos($requestUri, 'dashboard') === 0) {
+    $dashboardActive = 'active';
+}
+
+$memberActive = '';
+if (stripos($requestUri, 'member') === 0) {
+    $memberActive = 'active';
+}
+
+$articlesActive = '';
+if (stripos($requestUri, 'artikel') === 0) {
+    $articlesActive = 'active';
+}
+
+$profileHref = '/dashboard/profile';
+if ($isVisitor) {
+    $profileHref = '/member/profile';
+}
 ?>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top shadow-sm site-navbar">
     <div class="container">
-        <a class="navbar-brand" href="<?= $base ?>">OneBuild MVC PHP</a>
+        <a class="navbar-brand fw-bold site-navbar-brand" href="<?= $base ?>"><span class="brand-arista">Arista</span><span class="brand-jogja">Jogja</span></a>
 
         <div class="d-flex align-items-center">
-            <?php if (isset($_SESSION['user_id']) && $_SESSION['user_id'] !== 0): ?>
-            <button class="navbar-toggler me-2" type="button" id="sidebarToggle" aria-label="Toggle sidebar">
+            <?php if ($isLoggedIn && !$isVisitor): ?>
+            <button class="navbar-toggler me-2" type="button" id="sidebarToggle" aria-label="Buka atau tutup menu samping">
                 <span>&#x25E7;</span>
             </button>
             <?php endif; ?>
@@ -18,21 +89,40 @@ $requestUri = $GLOBALS['requestUri'] ?? '';
                     data-bs-target="#navbarNav"
                     aria-controls="navbarNav"
                     aria-expanded="false"
-                    aria-label="Toggle navigation">
+                    aria-label="Buka atau tutup navigasi">
                 <span class="navbar-toggler-icon"></span>
             </button>
         </div>
 
         <div class="collapse navbar-collapse" id="navbarNav">
+            <?php
+            $searchQuery = '';
+            if (isset($_GET['q'])) {
+                $searchQuery = (string) $_GET['q'];
+            }
+            ?>
+            <form class="d-flex mx-auto my-2 my-lg-0 search-form" action="<?= $base ?>/search" method="GET">
+                <div class="input-group">
+                    <input class="form-control search-input" type="search" name="q" placeholder="Cari artikel atau informasi..." aria-label="Cari" value="<?= htmlspecialchars((string) $searchQuery) ?>">
+                    <button class="btn btn-search" type="submit">
+                        <i class="bi bi-search"></i> <span class="d-none d-md-inline">Cari</span>
+                    </button>
+                </div>
+            </form>
+
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link <?= ($requestUri === '' || $requestUri === '/') ? 'active' : '' ?>" href="<?= $base ?>">Home</a>
+                    <?php
+                    $homeActive = '';
+                    if ($requestUri === '' || $requestUri === '/') {
+                        $homeActive = 'active';
+                    }
+                    ?>
+                    <a class="nav-link <?= $homeActive ?>" href="<?= $base ?>">Beranda</a>
                 </li>
-                <?php /*
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Products</a>
+                    <a class="nav-link <?= $articlesActive ?>" href="<?= $base ?>/artikel">Artikel</a>
                 </li>
-                */ ?>
                 <?php /* Commented out because registration can only be done by root/admin
                 <?php if (!isset($_SESSION['user_id']) || $_SESSION['user_id'] == 0): ?>
                     <li class="nav-item">
@@ -45,14 +135,35 @@ $requestUri = $GLOBALS['requestUri'] ?? '';
                 
                 <?php else: ?>
                 */ ?>
-                <?php if (!isset($_SESSION['user_id']) || $_SESSION['user_id'] == 0): ?>
+                <?php if (!$isLoggedIn): ?>
                     <li class="nav-item">
-                        <a class="nav-link <?= $requestUri === 'login' ? 'active' : '' ?>" href="<?= $base ?>/login">Sign In</a>
+                        <?php
+                        $loginActive = '';
+                        if ($requestUri === 'login') {
+                            $loginActive = 'active';
+                        }
+                        ?>
+                        <a class="nav-link <?= $loginActive ?>" href="<?= $base ?>/login">Masuk</a>
+                    </li>
+                    <li class="nav-item">
+                        <?php
+                        $registerActive = '';
+                        if ($requestUri === 'register') {
+                            $registerActive = 'active';
+                        }
+                        ?>
+                        <a class="nav-link <?= $registerActive ?>" href="<?= $base ?>/register">Daftar</a>
                     </li>
                 <?php else: ?>
+                    <?php if ($isVisitor): ?>
                     <li class="nav-item">
-                        <a class="nav-link <?= stripos($requestUri, 'dashboard') === 0 ? 'active' : '' ?>" href="<?= $base ?>/dashboard">Dashboard</a>
+                        <a class="nav-link <?= $memberActive ?>" href="<?= $base ?>/member">Area Anggota</a>
                     </li>
+                    <?php else: ?>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $dashboardActive ?>" href="<?= $base ?>/dashboard">Dasbor</a>
+                    </li>
+                    <?php endif; ?>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <?php if (!empty($_SESSION['avatar'])): ?>
@@ -62,19 +173,21 @@ $requestUri = $GLOBALS['requestUri'] ?? '';
                                     <i class="bi bi-person-fill text-white fs-6"></i>
                                 </div>
                             <?php endif; ?>
-                            <span><?= htmlspecialchars($_SESSION['username'] ?? 'User') ?></span>
+                            <span><?= htmlspecialchars($navDisplay) ?></span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><h6 class="dropdown-header"><?= htmlspecialchars($_SESSION['username'] ?? 'User') ?></h6></li>
-                            <li><small class="dropdown-item-text text-muted"><?= htmlspecialchars($_SESSION['phone'] ?? '') ?></small></li>
+                            <li><h6 class="dropdown-header"><?= htmlspecialchars($navDisplay) ?></h6></li>
+                            <?php if ($navContact !== ''): ?>
+                            <li><small class="dropdown-item-text text-muted"><?= htmlspecialchars($navContact) ?></small></li>
+                            <?php endif; ?>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="<?= $base ?>/dashboard/profile"><i class="bi bi-person me-2"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="<?= $base . $profileHref ?>"><i class="bi bi-person me-2"></i>Profil</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <form method="POST" action="<?= $base ?>/logout" style="margin:0;">
+                                <form method="POST" action="<?= $base ?>/logout" class="m-0">
                                     <?= \App\Core\CsrfProtection::getHiddenInput() ?>
-                                    <button type="submit" class="dropdown-item" style="background:none; border:none; width:100%; text-align:left;">
-                                        <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Keluar
                                     </button>
                                 </form>
                             </li>
@@ -85,21 +198,6 @@ $requestUri = $GLOBALS['requestUri'] ?? '';
         </div>
     </div>
 </nav>
-
-<div class="mt-4"></div>
-
-<style nonce="<?= $nonce ?>">
-.avatar-sm {
-    width: 32px;
-    height: 32px;
-}
-.avatar-sm img {
-    object-fit: cover;
-}
-.fs-6 {
-    font-size: 0.875rem !important;
-}
-</style>
 
 <script nonce="<?= $nonce ?>">
 document.addEventListener('DOMContentLoaded', function() {
@@ -155,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="container mt-3">
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <?= htmlspecialchars($_SESSION['success']) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
             </div>
         </div>
         <?php unset($_SESSION['success']); ?>
@@ -165,7 +263,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="container mt-3">
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 <?= htmlspecialchars($_SESSION['error']) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
             </div>
         </div>
         <?php unset($_SESSION['error']); ?>

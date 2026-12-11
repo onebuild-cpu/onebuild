@@ -9,44 +9,61 @@
  */
 
 // Determine environment early
-$appEnv = $_ENV['APP_ENV'] ?? 'production';
+$appEnv = 'production';
+if (class_exists('\\App\\Core\\Dotenv')) {
+    $appEnv = (string) \App\Core\Dotenv::get('APP_ENV', $_ENV['APP_ENV'] ?? 'production');
+} elseif (isset($_ENV['APP_ENV'])) {
+    $appEnv = $_ENV['APP_ENV'];
+}
 $isProduction = ($appEnv === 'production');
 
-// Global error handler - prevent stack traces in production
-if ($isProduction) {
-    error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT);
-    ini_set('display_errors', '0');
-    ini_set('log_errors', '1');
-    ini_set('error_log', __DIR__ . '/../../storage/logs/php_errors.log');
-
-    set_error_handler(function ($severity, $message, $file, $line) {
-        if (!(error_reporting() & $severity)) {
-            return false;
-        }
-        error_log("PHP Error [$severity]: $message in $file:$line");
-        return true;
-    });
-
-    register_shutdown_function(function () {
-        $error = error_get_last();
-        if ($error && in_array($error['type'], [E_ERROR, E_CORE_ERROR, E_COMPILE_ERROR, E_PARSE])) {
-            error_log("Fatal Error: {$error['message']} in {$error['file']}:{$error['line']}");
-        }
-    });
-} else {
-    error_reporting(E_ALL);
+// Global error handler - hide errors by default, show them only in local/development
+error_reporting(E_ALL);
+ini_set('log_errors', '1');
+ini_set('error_log', __DIR__ . '/../../storage/logs/php_errors.log');
+if ($appEnv === 'local' || $appEnv === 'development') {
     ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+} else {
+    ini_set('display_errors', '0');
+    ini_set('display_startup_errors', '0');
 }
+
+set_error_handler(function ($severity, $message, $file, $line) use ($appEnv) {
+    if (!(error_reporting() & $severity)) {
+        return false;
+    }
+    error_log("PHP Error [$severity]: $message in $file:$line");
+    if ($appEnv === 'local' || $appEnv === 'development') {
+        return false;
+    }
+    return true;
+});
+
+register_shutdown_function(function () {
+    $error = error_get_last();
+    if ($error && in_array($error['type'], [E_ERROR, E_CORE_ERROR, E_COMPILE_ERROR, E_PARSE])) {
+        error_log("Fatal Error: {$error['message']} in {$error['file']}:{$error['line']}");
+    }
+});
 
 // Session cookie hardening (before session_start)
 if (session_status() === PHP_SESSION_NONE) {
     $cookieParams = session_get_cookie_params();
-    $secure = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
     
+    $cookiePath = '/';
+    if (isset($cookieParams['path'])) {
+        $cookiePath = $cookieParams['path'];
+    }
+    $cookieDomain = '';
+    if (isset($cookieParams['domain'])) {
+        $cookieDomain = $cookieParams['domain'];
+    }
     session_set_cookie_params([
         'lifetime' => 3600,
-        'path' => $cookieParams['path'] ?? '/',
-        'domain' => $cookieParams['domain'] ?? '',
+        'path' => $cookiePath,
+        'domain' => $cookieDomain,
         'secure' => $secure,
         'httponly' => true,
         'samesite' => 'Lax',
@@ -55,7 +72,11 @@ if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
     ini_set('session.cookie_httponly', '1');
-    ini_set('session.cookie_secure', $secure ? '1' : '0');
+    $secureFlag = '0';
+    if ($secure) {
+        $secureFlag = '1';
+    }
+    ini_set('session.cookie_secure', $secureFlag);
     ini_set('session.cookie_samesite', 'Lax');
     ini_set('session.gc_maxlifetime', '3600');
     ini_set('session.sid_length', '32');
@@ -132,9 +153,9 @@ safe_header("Referrer-Policy: strict-origin-when-cross-origin");
 safe_header("X-Permitted-Cross-Domain-Policies: none");
 safe_header("Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=()");
 
-// COOP only on HTTPS
+// Keep opener relationship intact across all page navigations so Google Tag Assistant stays connected
 if ($isHttps) {
-    safe_header("Cross-Origin-Opener-Policy: same-origin");
+    safe_header("Cross-Origin-Opener-Policy: unsafe-none");
 }
 
 // HSTS only on HTTPS
@@ -149,13 +170,14 @@ $csp = "default-src 'self'; "
      . "object-src 'none'; "
      . "frame-ancestors 'self'; "
 
-// Script sources - Nonce-based only
+// Script sources - Nonce-based + Google Tag Manager / Tag Assistant
      . "script-src 'self' 'nonce-{$nonce}' "
      . "https://cdn.jsdelivr.net "
      . "https://www.googletagmanager.com "
      . "https://*.googletagmanager.com "
      . "https://googletagmanager.com "
      . "https://tagmanager.google.com "
+     . "https://tagassistant.google.com "
      . "https://www.google-analytics.com "
      . "https://*.google-analytics.com "
      . "https://analytics.google.com "
@@ -166,11 +188,13 @@ $csp = "default-src 'self'; "
      . "https://www.tiktok.com "
      . "https://s0.wp.com https://s1.wp.com https://s2.wp.com; "
 
-// Style sources
-     . "style-src 'self' 'nonce-{$nonce}' "
+// Style sources - includes Google Fonts & Tag Assistant preview badge styles
+     . "style-src 'self' 'unsafe-inline' "
      . "https://cdn.jsdelivr.net "
+     . "https://fonts.googleapis.com "
      . "https://googletagmanager.com "
      . "https://tagmanager.google.com "
+     . "https://tagassistant.google.com "
      . "https://www.googletagmanager.com "
      . "https://sf16-website-login.neutral.ttwstatic.com; "
 
@@ -193,6 +217,7 @@ $csp = "default-src 'self'; "
      . "https://ipinfo.io "
      . "https://www.googletagmanager.com "
      . "https://*.googletagmanager.com "
+     . "https://tagassistant.google.com "
      . "https://www.google-analytics.com "
      . "https://*.google-analytics.com "
      . "https://analytics.google.com "
@@ -216,6 +241,7 @@ $csp = "default-src 'self'; "
      . "https://www.googletagmanager.com "
      . "https://googletagmanager.com "
      . "https://tagmanager.google.com "
+     . "https://tagassistant.google.com "
      . "https://www.google.com "
      . "https://www.youtube.com "
      . "https://youtube.com "
@@ -229,18 +255,20 @@ $csp = "default-src 'self'; "
 // Media sources
      . "media-src 'self' data: blob:; "
 
-// CSP violation reporting
-     . "report-uri /csp-report; "
-     . "report-to csp-endpoint;";
+// Form submissions restricted to same-origin endpoints
+     . "form-action 'self';";
 
 safe_header("Content-Security-Policy: $csp");
 
-// Report-To header for modern CSP reporting
-safe_header('Report-To: {"group":"csp-endpoint","max_age":10886400,"endpoints":[{"url":"/csp-report"}]}');
-
 // Define base URL
-$protocol = $isHttps ? 'https' : 'http';
-$host = $httpHost ?: 'localhost';
+$protocol = 'http';
+if ($isHttps) {
+    $protocol = 'https';
+}
+$host = 'localhost';
+if ($httpHost) {
+    $host = $httpHost;
+}
 $scriptDir = dirname($_SERVER['SCRIPT_NAME']);
 $scriptDir = rtrim($scriptDir, '/\\');
 $base = $protocol . '://' . $host . $scriptDir;
@@ -279,4 +307,4 @@ set_exception_handler(function ($exception) {
              . '</body></html>';
     }
     exit();
-});
+}); 

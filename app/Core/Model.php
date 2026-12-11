@@ -18,6 +18,9 @@ class Model
     // Empty array means allow any valid table name (alphanumeric + underscore)
     protected static array $allowedTables = [];
 
+    /**
+     * Store the database connection and validate the table name.
+     */
     public function __construct(PDO $pdo)
     {
         if (!$pdo) {
@@ -102,7 +105,10 @@ class Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(['id' => $id]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $result ?: null;
+        if ($result) {
+            return $result;
+        }
+        return null;
     }
 
     /**
@@ -115,7 +121,10 @@ class Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(['slug' => $slug]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $result ?: null;
+        if ($result) {
+            return $result;
+        }
+        return null;
     }
 
     /**
@@ -231,6 +240,9 @@ class Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $result ?: null;
+        if ($result) {
+            return $result;
+        }
+        return null;
     }
 }

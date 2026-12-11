@@ -1,0 +1,14 @@
+# AristaJogja
+
+> AristaJogja (aristajogja.com) is an Indonesian information, article, and digital services site presenting editorial articles and searchable content in Bahasa Indonesia.
+
+## Core Sections
+- [Home](https://aristajogja.com/): Overview of AristaJogja and the latest published articles.
+- [Articles](https://aristajogja.com/artikel): Information, guides, and editorial articles in Bahasa Indonesia.
+- [About](https://aristajogja.com/about): Who we are and what AristaJogja publishes.
+- [Contact](https://aristajogja.com/contact): How to reach the AristaJogja team.
+
+## Sitemaps
+- [Main Sitemap](https://aristajogja.com/sitemap.xml)
+- [Articles Sitemap](https://aristajogja.com/sitemap-articles.xml)
+- [Search Landing Pages Sitemap](https://aristajogja.com/sitemap-search.xml)

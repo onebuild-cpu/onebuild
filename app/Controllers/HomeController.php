@@ -3,19 +3,40 @@ namespace App\Controllers;
 
 use PDO;
 use App\Core\Controller;
+use App\Core\Seo;
+use App\Models\ArticleModel;
 
+/**
+ * Serves the public homepage.
+ */
 class HomeController extends Controller
 {
+    private ArticleModel $articleModel;
+
+    /**
+     * Inject the database connection and build the article model.
+     */
     public function __construct(PDO $pdo)
     {
         parent::__construct($pdo);
+        $this->articleModel = new ArticleModel($pdo);
     }
 
+    /**
+     * Render the homepage with the latest published articles.
+     */
     public function index(): void
     {
+        $latestArticles = $this->articleModel->findAllPublished('created_at DESC');
+        $latestArticles = array_slice($latestArticles, 0, 3);
+
         $this->view('home/index', [
-            'pageTitle' => 'Welcome to NewSite',
-            'metaDescription' => 'Build Your Amazing New Website',
+            'pageTitle' => 'AristaJogja',
+            'metaDescription' => 'AristaJogja - wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.',
+            'seo' => null,
+            'canonicalUrl' => Seo::absoluteUrl('/'),
+            'ogImage' => '',
+            'latestArticles' => $latestArticles,
         ]);
     }
 }

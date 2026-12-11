@@ -1,30 +1,20 @@
-# Root .htaccess - Protect non-public directories
-# Deny access to sensitive folders
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    
-    # Block access to sensitive directories
-    RewriteRule ^(app|config|storage|logs|vendor|backup)(/.*)?$ - [F,L]
-    
-    # Block access to hidden files and dotfiles
-    RewriteRule (^\.|/\.) - [F,L]
-    
-    # Block access to .env, .git, composer files
-    RewriteRule ^(\.env|\.git|composer\.(json|lock)) - [F,L]
+# Defence in depth: never serve project internals if the document root is the project folder.
+# This file is outside public/ and has no effect when the vhost serves public/.
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "^\.env">
+        Require all denied
+    </FilesMatch>
 </IfModule>
 
-# Fallback for non-mod_rewrite environments
-<IfModule !mod_rewrite.c>
-    <FilesMatch "^\.">
-        Order Allow,Deny
-        Deny from all
-    </FilesMatch>
-    
-    <FilesMatch "^(composer\.|\.env)">
+<IfModule mod_access_compat.c>
+    <FilesMatch "^\.env">
         Order Allow,Deny
         Deny from all
     </FilesMatch>
 </IfModule>
 
-# Prevent directory listing
-Options -Indexes
+<IfModule mod_alias.c>
+    RedirectMatch 404 ^/(?:\.env.*|\.git.*|config|storage|database|docs|bin|app|views|vendor)(?:/.*)?$
+    RedirectMatch 404 ^/(?:AGENTS|TASK_PROMPTS)\.md$
+</IfModule>

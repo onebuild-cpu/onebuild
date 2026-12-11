@@ -16,6 +16,28 @@ if (!isset($pageTitle)) {
 if (!isset($metaDescription)) {
      $metaDescription = 'OneBuild Description';
 }
+
+$displayName = $user['phone'];
+if (isset($user['username'])) {
+    $displayName = $user['username'];
+}
+
+$usernameValue = '';
+if (isset($user['username'])) {
+    $usernameValue = $user['username'];
+}
+
+$roleBadge = 'primary';
+if ($user['role'] === 'admin') {
+    $roleBadge = 'danger';
+} elseif ($user['role'] === 'editor') {
+    $roleBadge = 'warning';
+}
+
+$roleText = '';
+if (isset($user['role'])) {
+    $roleText = htmlspecialchars(ucfirst((string) $user['role']));
+}
 ?>
 <?php require_once __DIR__ . '/../layouts/header.php'; ?>
 <?php require_once __DIR__ . '/../layouts/navbar.php'; ?>
@@ -58,10 +80,10 @@ if (!isset($metaDescription)) {
                                     <i class="bi bi-person-fill text-white fs-1"></i>
                                 </div>
                             <?php endif; ?>
-                            <h5><?= htmlspecialchars($user['username'] ?? $user['phone']) ?></h5>
+                            <h5><?= htmlspecialchars($displayName) ?></h5>
                             <p class="text-muted small"><?= htmlspecialchars($user['phone']) ?></p>
-                            <span class="badge bg-<?= $user['role'] === 'admin' ? 'danger' : ($user['role'] === 'editor' ? 'warning' : 'primary') ?>">
-                                <?= ucfirst($user['role']) ?>
+                            <span class="badge bg-<?= $roleBadge ?>">
+                                <?= $roleText ?>
                             </span>
                         </div>
                     </div>
@@ -100,7 +122,7 @@ if (!isset($metaDescription)) {
                                     <div class="input-group">
                                         <span class="input-group-text">@</span>
                                         <input type="text" class="form-control" name="username" id="username" 
-                                               value="<?= htmlspecialchars($user['username'] ?? '') ?>" 
+                                               value="<?= htmlspecialchars($usernameValue) ?>" 
                                                placeholder="Enter username" 
                                                pattern="[a-zA-Z0-9_]{3,50}"
                                                maxlength="50">
@@ -162,8 +184,8 @@ if (!isset($metaDescription)) {
                                     <tr>
                                         <th scope="row" class="col-label">Role</th>
                                         <td>
-                                            <span class="badge bg-<?= $user['role'] === 'admin' ? 'danger' : ($user['role'] === 'editor' ? 'warning' : 'primary') ?>">
-                                                <?= ucfirst($user['role']) ?>
+<span class="badge bg-<?= $roleBadge ?>">
+                                                <?= $roleText ?>
                                             </span>
                                         </td>
                                     </tr>
