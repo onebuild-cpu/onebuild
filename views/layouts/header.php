@@ -377,11 +377,9 @@ if (isset($GLOBALS['requestUri']) && $GLOBALS['requestUri'] === '') {
     </script>
     <?php endif; ?>
 
-    <link rel="icon" type="image/x-icon" href="<?= $base ?>/favicon.ico"> 
+    <link rel="icon" type="image/x-icon" href="<?= $base ?>/favicon.ico">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap">
+
 
     <?php if ($isDashboardLayout): ?>
     <link rel="preload" href="<?= $base ?>/assets/css/bootstrap-icons.min.css?v=1.0.2" as="style" data-async-style>

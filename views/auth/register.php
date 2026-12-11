@@ -1,26 +1,15 @@
 <?php
-$base = '';
-if (isset($GLOBALS['base'])) {
-    $base = $GLOBALS['base'];
-}
-$nonce = '';
-if (isset($GLOBALS['csp_nonce'])) {
-    $nonce = $GLOBALS['csp_nonce'];
-}
-// Set a default page title only if the controller did not provide one
+$base = isset($GLOBALS['base']) ? $GLOBALS['base'] : '';
+$nonce = isset($GLOBALS['csp_nonce']) ? $GLOBALS['csp_nonce'] : '';
 if (!isset($pageTitle)) {
     $pageTitle = 'Daftar';
 }
-
-// Set a default meta description only if the controller did not provide one
 if (!isset($metaDescription)) {
     $metaDescription = 'Buat akun anggota';
 }
 
-$emailValue = '';
-if (isset($_POST['email'])) {
-    $emailValue = $_POST['email'];
-}
+$usernameValue = isset($_POST['username']) ? $_POST['username'] : '';
+$whatsappValue = isset($_POST['whatsapp']) ? $_POST['whatsapp'] : '';
 ?>
 <?php $bodyClass = 'bg-light'; ?>
 <?php require_once __DIR__ . '/../layouts/header.php'; ?>
@@ -36,10 +25,12 @@ if (isset($_POST['email'])) {
                             <?= \App\Core\CsrfProtection::getHiddenInput() ?>
 
                             <div class="mb-3">
-                                <label for="email" class="form-label">Email</label>
-                                <input type="email" class="form-control" id="email" name="email"
-                                       value="<?= htmlspecialchars($emailValue) ?>"
-                                       placeholder="you@example.com" required autocomplete="email">
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="username" name="username"
+                                       value="<?= htmlspecialchars($usernameValue) ?>"
+                                       placeholder="contoh: budisantoso" required minlength="3" maxlength="50"
+                                       pattern="^[a-zA-Z0-9_]{3,50}$" autocomplete="username">
+                                <div class="form-text">3-50 karakter. Hanya huruf, angka, dan garis bawah (_).</div>
                             </div>
 
                             <div class="mb-3">
@@ -58,25 +49,14 @@ if (isset($_POST['email'])) {
                             <div class="mb-3">
                                 <label for="whatsapp" class="form-label">Nomor WhatsApp</label>
                                 <input type="tel" class="form-control" id="whatsapp" name="whatsapp"
-                                       placeholder="+628..." required pattern="^[+0].*$">
+                                       value="<?= htmlspecialchars($whatsappValue) ?>"
+                                       placeholder="08123456789" required pattern="^[+0].*$" autocomplete="tel">
+                                <div class="form-text">Diawali 08... atau +62... (otomatis diformat ke +62).</div>
                             </div>
 
                             <div class="d-grid">
                                 <button type="submit" class="btn btn-primary">Buat Akun</button>
                             </div>
-                        </form>
-                        <form method="GET" action="<?= $base ?>/auth/google/redirect" class="mt-3 text-center">
-                            <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-danger">
-                                    <i class="bi bi-google me-2"></i>Masuk dengan Google
-                                </button>
-                                <button type="submit" formaction="<?= $base ?>/auth/facebook/redirect" class="btn btn-primary">
-                                    <i class="bi bi-facebook me-2"></i>Masuk dengan Facebook
-                                </button>
-                            </div>
-                            <p class="text-muted small text-center mt-3 mb-0">
-                                Dengan bergabung atau masuk, Anda menyetujui <a href="<?= $base ?>/privacy">Kebijakan Privasi</a> AristaJogja.
-                            </p>
                         </form>
                         <p class="text-center mt-3">
                             Sudah punya akun? <a href="<?= $base ?>/login">Masuk</a>

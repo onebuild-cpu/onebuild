@@ -9,9 +9,6 @@ class MemberModel extends Model
 {
     protected string $table = 'members';
 
-    /**
-     * Return the preferred Argon2id algorithm, falling back to the default.
-     */
     private function passwordAlgorithm(): string
     {
         if (defined('PASSWORD_ARGON2ID')) {
@@ -20,10 +17,6 @@ class MemberModel extends Model
         return PASSWORD_DEFAULT;
     }
 
-    /**
-     * Return a real password hash that matches no password.
-     * Used so a login for an unknown account takes as long as one for a known account.
-     */
     private function dummyPasswordHash(): string
     {
         if (defined('PASSWORD_ARGON2ID')) {
@@ -33,71 +26,100 @@ class MemberModel extends Model
     }
 
     /**
-     * Register a new member and return the new ID.
+     * Normalize Indonesian/international phone number to +62812... E.164 format.
      */
-    public function register(string $email, string $plainPassword, string $whatsapp = '', int $marketingConsent = 0): int
+    public function normalizePhone(string $phone): string
     {
-        if (!\App\Core\Validator::email($email)) {
-            throw new Exception('Invalid email address');
+        $phone = preg_replace('/[^\d+]/', '', trim($phone));
+        if ($phone === null || $phone === '') {
+            throw new Exception('Nomor WhatsApp wajib diisi.');
         }
 
-        if ($this->findByEmail($email)) {
-            throw new Exception('Email address already registered');
+        if (str_starts_with($phone, '00')) {
+            $phone = '+' . substr($phone, 2);
+        } elseif (str_starts_with($phone, '0')) {
+            $phone = '+62' . substr($phone, 1);
+        } elseif (str_starts_with($phone, '62')) {
+            $phone = '+' . $phone;
+        }
+
+        if (!str_starts_with($phone, '+')) {
+            throw new Exception('Nomor WhatsApp harus diawali 08... atau +62...');
+        }
+
+        $digitsOnly = substr($phone, 1);
+        if (strlen($digitsOnly) < 8 || strlen($digitsOnly) > 15) {
+            throw new Exception('Panjang nomor WhatsApp tidak valid.');
+        }
+
+        return $phone;
+    }
+
+    /**
+     * Register a new member using username + WhatsApp (+62) and return the new ID.
+     */
+    public function register(string $username, string $plainPassword, string $whatsapp = '', int $marketingConsent = 0): int
+    {
+        $username = strtolower(trim($username));
+        if (preg_match('/^[a-z0-9_]{3,50}$/', $username) !== 1) {
+            throw new Exception('Username harus 3-50 karakter dan hanya boleh huruf kecil, angka, atau garis bawah (_).');
+        }
+
+        if ($this->findByUsername($username)) {
+            throw new Exception('Username sudah digunakan. Silakan pilih username lain.');
+        }
+
+        $normalizedWhatsapp = $this->normalizePhone($whatsapp);
+        if ($this->findByWhatsapp($normalizedWhatsapp)) {
+            throw new Exception('Nomor WhatsApp sudah terdaftar.');
         }
 
         $hash = password_hash($plainPassword, $this->passwordAlgorithm());
         $verificationToken = bin2hex(random_bytes(16));
 
         return $this->insert([
-            'email' => $email,
+            'username' => $username,
+            'email' => null,
             'password' => $hash,
             'status' => 'pending',
             'verification_token' => $verificationToken,
-            'whatsapp' => $whatsapp,
+            'whatsapp' => $normalizedWhatsapp,
             'marketing_consent' => $marketingConsent,
         ]);
     }
 
     /**
-     * Register an active member from a verified social sign-in and return the new ID.
+     * Authenticate a member by username or WhatsApp number with timing-attack protection.
      */
-    public function registerFromSocial(string $email, int $marketingConsent = 0): int
+    public function login(string $identifier, string $plainPassword): ?array
     {
-        $hash = password_hash(bin2hex(random_bytes(16)), $this->passwordAlgorithm());
+        $identifier = trim($identifier);
+        $user = null;
 
-        return $this->insert([
-            'email' => $email,
-            'password' => $hash,
-            'status' => 'active',
-            'verification_token' => null,
-            'whatsapp' => '',
-            'marketing_consent' => $marketingConsent,
-        ]);
-    }
+        if (preg_match('/^[\+\d\s\-]+$/', $identifier) === 1) {
+            try {
+                $normalizedPhone = $this->normalizePhone($identifier);
+                $user = $this->findByWhatsapp($normalizedPhone);
+            } catch (Exception $e) {
+                $user = null;
+            }
+        } else {
+            $user = $this->findByUsername(strtolower($identifier));
+        }
 
-    /**
-     * Authenticate a member with timing-attack protection.
-     */
-    public function login(string $email, string $plainPassword): ?array
-    {
-        $user = $this->findByEmail($email);
-
-        // SECURITY: Prevent Timing Attacks (User Enumeration)
-        // If the user doesn't exist, we still run password_verify against a dummy hash.
         $hashToVerify = $this->dummyPasswordHash();
         if ($user) {
             $hashToVerify = $user['password'];
         }
 
-        // Execute password_verify unconditionally so timing does not reveal existence.
         $isPasswordCorrect = password_verify($plainPassword, $hashToVerify);
 
         if ($user && $isPasswordCorrect) {
             if ($user['status'] === 'banned') {
-                throw new Exception('Your account has been banned.');
+                throw new Exception('Akun Anda telah diblokir.');
             }
             if ($user['status'] === 'pending') {
-                throw new Exception('Your account is waiting for activation by an administrator.');
+                throw new Exception('Akun Anda menunggu aktivasi oleh administrator.');
             }
 
             unset($user['password']);
@@ -107,36 +129,32 @@ class MemberModel extends Model
         return null;
     }
 
-    /**
-     * Find a member by email address.
-     */
+    public function findByUsername(string $username): ?array
+    {
+        return $this->queryOne("SELECT * FROM {$this->table} WHERE username = ?", [strtolower(trim($username))]);
+    }
+
+    public function findByWhatsapp(string $whatsapp): ?array
+    {
+        return $this->queryOne("SELECT * FROM {$this->table} WHERE whatsapp = ?", [$whatsapp]);
+    }
+
     public function findByEmail(string $email): ?array
     {
         return $this->queryOne("SELECT * FROM {$this->table} WHERE email = ?", [$email]);
     }
 
-    /**
-     * Find a member by verification token.
-     */
     public function findByToken(string $token): ?array
     {
         return $this->queryOne("SELECT * FROM {$this->table} WHERE verification_token = ?", [$token]);
     }
 
-    /**
-     * Return members for the dashboard list without secrets.
-     */
     public function findAllMembersForList(): array
     {
-        $sql = "SELECT id, email, username, status, created_at FROM {$this->table} ORDER BY id ASC";
+        $sql = "SELECT id, email, username, whatsapp, status, created_at FROM {$this->table} ORDER BY id ASC";
         return $this->query($sql);
     }
 
-    /**
-     * Return active, consented members for a remarketing audience export.
-     * Limited to members who signed up in the last N days when $days is above 0.
-     * The $categoryId argument is kept for callers but no longer filters results.
-     */
     public function findRemarketingAudience(int $categoryId, int $days): array
     {
         $days = (int) $days;
@@ -153,9 +171,6 @@ class MemberModel extends Model
         return $this->query($sql, $params);
     }
 
-    /**
-     * Activate a member and clear the verification token.
-     */
     public function activateUser(int $id): bool
     {
         return $this->update($id, [
@@ -164,9 +179,6 @@ class MemberModel extends Model
         ]);
     }
 
-    /**
-     * Update a member's status after validating the whitelist.
-     */
     public function updateStatus(int $id, string $status): bool
     {
         $allowedStatuses = ['active', 'banned'];
@@ -177,47 +189,27 @@ class MemberModel extends Model
         return $this->update($id, ['status' => $status]);
     }
 
-    /**
-     * Hash and update a member's password.
-     */
     public function updatePassword(int $id, string $newPassword): bool
     {
         $hash = password_hash($newPassword, $this->passwordAlgorithm());
         return $this->update($id, ['password' => $hash]);
     }
 
-    /**
-     * Update a member's avatar path.
-     */
     public function updateAvatar(int $id, string $avatarPath): bool
     {
         return $this->update($id, ['avatar' => $avatarPath]);
     }
 
-    /**
-     * Link a social account to an existing member.
-     */
-    public function linkSocialAccount(int $memberId, string $provider, string $providerId): bool
-    {
-        $stmt = $this->pdo->prepare(
-            "INSERT INTO user_social_accounts (user_id, provider, provider_id) VALUES (?, ?, ?)"
-        );
-        return $stmt->execute([$memberId, $provider, $providerId]);
-    }
-
-    /**
-     * Set or clear a member's unique username.
-     */
     public function updateUsername(int $id, string $username): bool
     {
-        $username = trim($username);
+        $username = strtolower(trim($username));
 
         if ($username === '') {
-            return $this->update($id, ['username' => null]);
+            throw new Exception('Username tidak boleh kosong.');
         }
 
-        if (preg_match('/^[a-zA-Z0-9_]{3,50}$/', $username) !== 1) {
-            throw new Exception('Username must be 3-50 characters and contain only letters, numbers, and underscores');
+        if (preg_match('/^[a-z0-9_]{3,50}$/', $username) !== 1) {
+            throw new Exception('Username harus 3-50 karakter dan hanya boleh huruf kecil, angka, atau garis bawah (_).');
         }
 
         $existing = $this->queryOne(
@@ -225,27 +217,18 @@ class MemberModel extends Model
             [$username, $id]
         );
         if ($existing) {
-            throw new Exception('Username is already taken');
+            throw new Exception('Username sudah digunakan.');
         }
 
         return $this->update($id, ['username' => $username]);
     }
 
-    /**
-     * Turn a member's marketing and remarketing consent on or off.
-     */
     public function updateMarketingConsent(int $id, bool $consent): bool
     {
-        $value = 0;
-        if ($consent) {
-            $value = 1;
-        }
+        $value = $consent ? 1 : 0;
         return $this->update($id, ['marketing_consent' => $value]);
     }
 
-    /**
-     * Count members that have the given status.
-     */
     public function countByStatus(string $status): int
     {
         $sql = "SELECT COUNT(*) AS c FROM {$this->table} WHERE status = ?";

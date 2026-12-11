@@ -116,7 +116,7 @@ if (isset($success)) {
                         <input type="hidden" name="action" value="update_profile">
 
                         <div class="mb-3">
-                            <label for="username" class="form-label">Nama Pengguna (opsional)</label>
+                            <label for="username" class="form-label">Username</label>
                             <input type="text" class="form-control" id="username" name="username" value="<?= htmlspecialchars($usernameValue) ?>">
                             <div class="form-text">3-50 karakter. Hanya huruf, angka, dan garis bawah.</div>
                         </div>

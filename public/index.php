@@ -122,10 +122,6 @@ $router->addRoute('register/submit', 'AuthController', 'register');          // 
 $router->addRoute('verify-email/([a-zA-Z0-9]+)', 'AuthController', 'verifyEmail'); // GET /verify-email/<token>
 
 // Social auth routes
-$router->addRoute('auth/google/redirect', 'SocialAuthController', 'redirectToGoogle');
-$router->addRoute('auth/google/callback', 'SocialAuthController', 'handleGoogleCallback');
-$router->addRoute('auth/facebook/redirect', 'SocialAuthController', 'redirectToFacebook');
-$router->addRoute('auth/facebook/callback', 'SocialAuthController', 'handleFacebookCallback');
 
 // Member area (visitor only)
 $router->addRoute('member', 'MemberAreaController', 'index');

@@ -64,6 +64,9 @@ $websiteData = [
     </div>
 </section>
 
+<div class="row justify-content-center">
+<div class="col-lg-9">
+
 <section class="py-5">
     <div class="container">
         <div class="row g-4">
@@ -164,5 +167,8 @@ $websiteData = [
         <a class="btn btn-primary btn-lg fw-semibold" href="<?= $base ?>/contact">Hubungi Kami</a>
     </div>
 </section>
+
+</div>
+</div>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
