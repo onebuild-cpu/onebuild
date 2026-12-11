@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $requestUri = '';
 if (isset($GLOBALS['requestUri'])) {
     $requestUri = $GLOBALS['requestUri'];
@@ -75,7 +75,7 @@ if ($isVisitor) {
 ?>
 <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top shadow-sm site-navbar">
     <div class="container">
-        <a class="navbar-brand fw-bold site-navbar-brand" href="<?= $base ?>"><span class="brand-arista">Arista</span><span class="brand-jogja">Jogja</span></a>
+        <a class="navbar-brand fw-bold site-navbar-brand" href="<?= $base ?>"><span class="brand-one">One</span><span class="brand-build">Build</span></a>
 
         <div class="d-flex align-items-center">
             <?php if ($isLoggedIn && !$isVisitor): ?>

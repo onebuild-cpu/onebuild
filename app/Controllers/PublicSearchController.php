@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace App\Controllers;
 
 use PDO;
@@ -530,7 +530,7 @@ class PublicSearchController extends Controller
             $pageTitle = (string) $landing['title'];
         }
         if ($pageTitle === '') {
-            $pageTitle = 'Pencarian ' . ucwords($queryText) . ' - AristaJogja';
+            $pageTitle = 'Pencarian ' . ucwords($queryText) . ' - OneBuild';
         }
 
         $metaDescription = '';
@@ -540,7 +540,7 @@ class PublicSearchController extends Controller
             $metaDescription = (string) $landing['meta_description'];
         }
         if ($metaDescription === '') {
-            $metaDescription = 'Temukan informasi seputar ' . $queryText . ' di AristaJogja.';
+            $metaDescription = 'Temukan informasi seputar ' . $queryText . ' di OneBuild.';
         }
 
         $heading = 'Pencarian ' . ucwords($queryText);
@@ -600,7 +600,7 @@ class PublicSearchController extends Controller
     ): void {
         $pageTitle = 'Cari';
         if ($query !== '') {
-            $pageTitle = 'Hasil pencarian: ' . $query . ' | AristaJogja';
+            $pageTitle = 'Hasil pencarian: ' . $query . ' | OneBuild';
         }
 
         $this->view('public/search/index', [

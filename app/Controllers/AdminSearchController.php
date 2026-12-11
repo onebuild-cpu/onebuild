@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace App\Controllers;
 
 use PDO;
@@ -627,9 +627,9 @@ class AdminSearchController extends Controller
     private function buildLandingDefaults(string $queryText): array
     {
         $displayQuery = ucwords($queryText);
-        $title = Validator::sanitize($displayQuery . ' - Informasi & Artikel AristaJogja', 255);
+        $title = Validator::sanitize($displayQuery . ' - Informasi & Artikel OneBuild', 255);
         $description = Validator::sanitize(
-            'Temukan informasi dan artikel seputar ' . $queryText . ' di AristaJogja.',
+            'Temukan informasi dan artikel seputar ' . $queryText . ' di OneBuild.',
             255
         );
 

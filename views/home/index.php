@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $base = '';
 if (isset($GLOBALS['base'])) {
     $base = $GLOBALS['base'];
@@ -16,10 +16,10 @@ $homeUrl = \App\Core\Seo::absoluteUrl('/');
 $organizationData = [
     '@context' => 'https://schema.org',
     '@type' => 'Organization',
-    'name' => 'AristaJogja',
+    'name' => 'OneBuild',
     'url' => $homeUrl,
     'logo' => $homeUrl . 'favicon.ico',
-    'description' => 'AristaJogja adalah wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.',
+    'description' => 'OneBuild adalah wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.',
     'areaServed' => [
         '@type' => 'Country',
         'name' => 'Indonesia',
@@ -29,7 +29,7 @@ $organizationData = [
 $websiteData = [
     '@context' => 'https://schema.org',
     '@type' => 'WebSite',
-    'name' => 'AristaJogja',
+    'name' => 'OneBuild',
     'url' => $homeUrl,
     'inLanguage' => 'id-ID',
     'potentialAction' => [
@@ -52,7 +52,7 @@ $websiteData = [
     <div class="container py-5">
         <div class="row align-items-center py-5">
             <div class="col-lg-8">
-                <p class="text-uppercase small fw-semibold arista-hero-eyebrow mb-3">AristaJogja</p>
+                <p class="text-uppercase small fw-semibold arista-hero-eyebrow mb-3">OneBuild</p>
                 <h1 class="display-4 fw-bold mb-3">Informasi dan Artikel untuk Kebutuhan Anda</h1>
                 <p class="lead mb-4">Temukan bacaan, wawasan, dan layanan digital yang relevan, tersusun rapi dalam satu tempat.</p>
                 <div class="d-flex flex-wrap gap-2">
@@ -106,7 +106,7 @@ $websiteData = [
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
             <div>
                 <h2 class="fw-bold mb-1">Artikel Terbaru</h2>
-                <p class="text-muted mb-0">Bacaan terbaru dari AristaJogja.</p>
+                <p class="text-muted mb-0">Bacaan terbaru dari OneBuild.</p>
             </div>
             <a class="btn btn-outline-primary" href="<?= $base ?>/artikel">Lihat Semua</a>
         </div>

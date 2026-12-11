@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace App\Core;
 
 use Exception;
@@ -252,7 +252,7 @@ class AiSearchService
     private function systemPrompt(): string
     {
         return <<<'PROMPT'
-You are a search query parser for AristaJogja, an Indonesian information and article site.
+You are a search query parser for OneBuild, an Indonesian information and article site.
 Analyze the user's natural language query (usually in Indonesian) and extract search parameters.
 You MUST return ONLY a valid JSON object with these keys:
 

@@ -1,11 +1,11 @@
-<?php
+﻿<?php
 $base = isset($GLOBALS['base']) ? $GLOBALS['base'] : '';
 $nonce = isset($GLOBALS['csp_nonce']) ? $GLOBALS['csp_nonce'] : '';
 if (!isset($pageTitle)) {
-    $pageTitle = 'AristaJogja';
+    $pageTitle = 'OneBuild';
 }
 if (!isset($metaDescription)) {
-    $metaDescription = 'Masuk ke AristaJogja';
+    $metaDescription = 'Masuk ke OneBuild';
 }
 
 $phoneValue = isset($_POST['phone']) ? $_POST['phone'] : '';

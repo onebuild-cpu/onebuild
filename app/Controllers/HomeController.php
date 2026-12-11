@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace App\Controllers;
 
 use PDO;
@@ -31,8 +31,8 @@ class HomeController extends Controller
         $latestArticles = array_slice($latestArticles, 0, 3);
 
         $this->view('home/index', [
-            'pageTitle' => 'AristaJogja',
-            'metaDescription' => 'AristaJogja - wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.',
+            'pageTitle' => 'OneBuild',
+            'metaDescription' => 'OneBuild - wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.',
             'seo' => null,
             'canonicalUrl' => Seo::absoluteUrl('/'),
             'ogImage' => '',

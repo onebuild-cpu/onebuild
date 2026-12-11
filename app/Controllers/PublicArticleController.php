@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace App\Controllers;
 
 use PDO;
@@ -35,7 +35,7 @@ class PublicArticleController extends Controller
 
         $this->view('public/articles/index', [
             'pageTitle' => 'Articles',
-            'metaDescription' => 'Articles and news from AristaJogja',
+            'metaDescription' => 'Articles and news from OneBuild',
             'currentPage' => 'articles',
             'articles' => $articles,
             'seo' => null,
@@ -78,9 +78,9 @@ class PublicArticleController extends Controller
         if (isset($seo['seo_title']) && $seo['seo_title'] !== '') {
             $pageTitle = (string) $seo['seo_title'];
         } elseif ($articleTitle !== '') {
-            $pageTitle = $articleTitle . ' - AristaJogja';
+            $pageTitle = $articleTitle . ' - OneBuild';
         } else {
-            $pageTitle = 'Articles - AristaJogja';
+            $pageTitle = 'Articles - OneBuild';
         }
 
         // Determine meta description: custom SEO > article fields > excerpt fallback > default
@@ -92,7 +92,7 @@ class PublicArticleController extends Controller
         } elseif (!empty($article['excerpt'])) {
             $metaDescription = \App\Core\Seo::plainText((string) $article['excerpt'], 160);
         } else {
-            $metaDescription = 'Articles and news from AristaJogja';
+            $metaDescription = 'Articles and news from OneBuild';
         }
 
         // Determine og_description: custom SEO > meta_description > excerpt fallback
@@ -168,8 +168,8 @@ class PublicArticleController extends Controller
                 '@type' => 'Article',
                 'headline' => $articleTitle,
                 'image' => $ogImage,
-                'author' => ['@type' => 'Organization', 'name' => 'AristaJogja'],
-                'publisher' => ['@type' => 'Organization', 'name' => 'AristaJogja', 'logo' => ['@type' => 'ImageObject', 'url' => $basePath . '/assets/img/logo.png']],
+                'author' => ['@type' => 'Organization', 'name' => 'OneBuild'],
+                'publisher' => ['@type' => 'Organization', 'name' => 'OneBuild', 'logo' => ['@type' => 'ImageObject', 'url' => $basePath . '/assets/img/logo.png']],
                 'datePublished' => $article['created_at'],
                 'dateModified' => $article['updated_at'],
                 'excerpt' => htmlspecialchars((string) $article['excerpt']),

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $base = '';
 if (isset($GLOBALS['base'])) {
     $base = $GLOBALS['base'];
@@ -9,12 +9,12 @@ if (isset($GLOBALS['csp_nonce'])) {
 }
 // Set a default page title only if the controller did not provide one
 if (!isset($pageTitle)) {
-    $pageTitle = 'AristaJogja';
+    $pageTitle = 'OneBuild';
 }
 
 // Set a default meta description only if the controller did not provide one
 if (!isset($metaDescription)) {
-     $metaDescription = 'AristaJogja adalah wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.';
+     $metaDescription = 'OneBuild adalah wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.';
 }
 
 // Summernote is only needed on dashboard forms that use rich-text editors.
@@ -22,12 +22,12 @@ if (!isset($loadSummernote)) {
     $loadSummernote = false;
 }
 
-$documentTitle = $pageTitle . ' - AristaJogja';
+$documentTitle = $pageTitle . ' - OneBuild';
 $titleHasBrand = false;
 if (stripos($pageTitle, 'Arista Jogja') !== false) {
     $titleHasBrand = true;
 }
-if (stripos($pageTitle, 'AristaJogja') !== false) {
+if (stripos($pageTitle, 'OneBuild') !== false) {
     $titleHasBrand = true;
 }
 if ($titleHasBrand) {
@@ -300,7 +300,7 @@ if (isset($GLOBALS['requestUri']) && $GLOBALS['requestUri'] === '') {
     <?php if ($canonicalUrl !== ''): ?>
     <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl) ?>">
     <?php endif; ?>
-    <meta property="og:site_name" content="AristaJogja">
+    <meta property="og:site_name" content="OneBuild">
     <?php if ($ogImageValue !== ''): ?>
     <meta property="og:image" content="<?= htmlspecialchars($ogImageValue) ?>">
     <?php endif; ?>

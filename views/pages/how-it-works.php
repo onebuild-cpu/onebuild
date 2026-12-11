@@ -25,9 +25,9 @@ if (!isset($metaDescription)) {
         <!-- Kolom Kiri: Judul, Langkah-langkah -->
         <div class="col-lg-7 flex-fill">
 
-            <h1 class="fw-bold mb-3">Cara Kerja AristaJogja</h1>
+            <h1 class="fw-bold mb-3">Cara Kerja OneBuild</h1>
             <p class="text-muted mb-4 lead">
-                AristaJogja membantu Anda menemukan informasi dan artikel yang relevan dengan cepat dan mudah.
+                OneBuild membantu Anda menemukan informasi dan artikel yang relevan dengan cepat dan mudah.
             </p>
 
             <!-- Daftar 3 Langkah -->
@@ -65,7 +65,7 @@ if (!isset($metaDescription)) {
             <div class="border-top pt-4 mt-4">
                 <h2 class="fw-bold mb-3">Konten yang Terjaga</h2>
                 <p class="text-muted small">
-                    AristaJogja bukanlah toko online dan tidak menjual barang. Seluruh konten disediakan untuk tujuan informasi dan dapat diperbarui sewaktu-waktu.
+                    OneBuild bukanlah toko online dan tidak menjual barang. Seluruh konten disediakan untuk tujuan informasi dan dapat diperbarui sewaktu-waktu.
                 </p>
                 <p class="text-muted small">
                     Layanan ini dapat diakses secara gratis oleh pengunjung.
@@ -99,12 +99,12 @@ if (!isset($metaDescription)) {
         <div class="accordion-item">
             <h2 class="accordion-header" id="faqOne">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqAnswerOne" aria-expanded="false" aria-controls="faqAnswerOne">
-                    Apakah AristaJogja menjual barang secara langsung?
+                    Apakah OneBuild menjual barang secara langsung?
                 </button>
             </h2>
             <div id="faqAnswerOne" class="accordion-collapse collapse" aria-labelledby="faqOne" data-bs-parent="#faqAccordion">
                 <div class="accordion-body small">
-                    Tidak. AristaJogja adalah situs informasi dan artikel, bukan toko online.
+                    Tidak. OneBuild adalah situs informasi dan artikel, bukan toko online.
                 </div>
             </div>
         </div>
@@ -112,7 +112,7 @@ if (!isset($metaDescription)) {
         <div class="accordion-item">
             <h2 class="accordion-header" id="faqTwo">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqAnswerTwo" aria-expanded="false" aria-controls="faqAnswerTwo">
-                    Apakah konten AristaJogja selalu diperbarui?
+                    Apakah konten OneBuild selalu diperbarui?
                 </button>
             </h2>
             <div id="faqAnswerTwo" class="accordion-collapse collapse" aria-labelledby="faqTwo" data-bs-parent="#faqAccordion">
@@ -125,7 +125,7 @@ if (!isset($metaDescription)) {
         <div class="accordion-item">
             <h2 class="accordion-header" id="faqThree">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqAnswerThree" aria-expanded="false" aria-controls="faqAnswerThree">
-                    Bagaimana cara menghubungi AristaJogja?
+                    Bagaimana cara menghubungi OneBuild?
                 </button>
             </h2>
             <div id="faqAnswerThree" class="accordion-collapse collapse" aria-labelledby="faqThree" data-bs-parent="#faqAccordion">

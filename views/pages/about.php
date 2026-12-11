@@ -23,9 +23,9 @@ if (!isset($metaDescription)) {
     <!-- Hero & Pengantar Utama -->
     <div class="row mb-5">
         <div class="col-12">
-            <h1 class="fw-bold mb-3">Tentang AristaJogja</h1>
+            <h1 class="fw-bold mb-3">Tentang OneBuild</h1>
             <p class="text-muted lead">
-                AristaJogja adalah wadah informasi, artikel, dan layanan digital yang membantu Anda menemukan bacaan dan wawasan yang relevan dengan kebutuhan sehari-hari.
+                OneBuild adalah wadah informasi, artikel, dan layanan digital yang membantu Anda menemukan bacaan dan wawasan yang relevan dengan kebutuhan sehari-hari.
             </p>
         </div>
     </div>
@@ -63,7 +63,7 @@ if (!isset($metaDescription)) {
             <div class="p-4 rounded-3 bg-light">
                 <h3 class="h4 fw-bold mb-2">Nilai Kami</h3>
                 <p class="text-muted small">
-                    AristaJogja mengutamakan kejelasan, keterbukaan, dan kualitas konten. Kami percaya informasi yang baik membantu pembaca mengambil keputusan dengan lebih percaya diri.
+                    OneBuild mengutamakan kejelasan, keterbukaan, dan kualitas konten. Kami percaya informasi yang baik membantu pembaca mengambil keputusan dengan lebih percaya diri.
                 </p>
                 <p class="text-muted small mb-0">
                     Layanan ini dapat diakses secara gratis oleh pengunjung.

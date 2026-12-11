@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $base = '';
 if (isset($GLOBALS['base'])) {
     $base = $GLOBALS['base'];
@@ -44,7 +44,7 @@ $articleContentHtml = \App\Core\RichText::cleanArticle((string) $article['conten
                 <header>
                     <h1 class="fw-bold mb-3"><?= htmlspecialchars($article['title']) ?></h1>
                     <p class="text-muted small">
-                        <?= date('d M Y', strtotime((string) $article['created_at'])) ?> • AristaJogja
+                        <?= date('d M Y', strtotime((string) $article['created_at'])) ?> • OneBuild
                     </p>
                 </header>
 

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace App\Controllers;
 
 use PDO;
@@ -15,16 +15,16 @@ class PageController extends Controller
     public function about(): void
     {
         $seo = [
-            'schema_markup' => '{"@context":"https://schema.org","@type":"AboutPage","name":"AristaJogja","url":"https://aristajogja.com","description":"Situs informasi, artikel, dan layanan digital dari AristaJogja untuk pembaca di Indonesia.","author":"AristaJogja"}',
+            'schema_markup' => '{"@context":"https://schema.org","@type":"AboutPage","name":"OneBuild","url":"https://OneBuild.com","description":"Situs informasi, artikel, dan layanan digital dari OneBuild untuk pembaca di Indonesia.","author":"OneBuild"}',
             '@type' => 'Organization',
-            'url' => 'https://aristajogja.com',
-            'name' => 'AristaJogja',
-            'description' => 'Situs informasi, artikel, dan layanan digital dari AristaJogja',
-            'logo' => 'https://aristajogja.com/assets/img/logo.png'
+            'url' => 'https://OneBuild.com',
+            'name' => 'OneBuild',
+            'description' => 'Situs informasi, artikel, dan layanan digital dari OneBuild',
+            'logo' => 'https://OneBuild.com/assets/img/logo.png'
         ];
         $this->view('pages/about', array_merge([
             'pageTitle' => 'Tentang Kami',
-            'metaDescription' => 'Tentang AristaJogja.',
+            'metaDescription' => 'Tentang OneBuild.',
         ], $seo));
     }
 
@@ -33,13 +33,13 @@ class PageController extends Controller
      */
     public function howItWorks(): void
     {
-$schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara Kerja AristaJogja","description":"Cara menemukan dan memanfaatkan informasi di AristaJogja","totalSteps":3,"step":[{"@type":"HowToStep","name":"Telusuri Artikel","text":"Jelajahi daftar artikel yang tersedia di halaman Artikel."},{"@type":"HowToStep","name":"Gunakan Pencarian","text":"Masukkan kata kunci pada kolom pencarian untuk menemukan topik yang Anda butuhkan."},{"@type":"HowToStep","name":"Baca & Manfaatkan","text":"Baca artikel yang relevan dan gunakan informasinya sesuai kebutuhan Anda."}],"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Apakah AristaJogja menjual barang secara langsung?","acceptedAnswer":{"@type":"Answer","text":"Tidak. AristaJogja adalah situs informasi dan artikel, bukan toko online."}},{"@type":"Question","name":"Apakah konten AristaJogja selalu diperbarui?","acceptedAnswer":{"@type":"Answer","text":"Kami berupaya menjaga konten tetap relevan dan memperbaruinya secara berkala sesuai kebutuhan."}},{"@type":"Question","name":"Bagaimana cara menghubungi AristaJogja?","acceptedAnswer":{"@type":"Answer","text":"Silakan kunjungi halaman Hubungi Kami untuk informasi kontak."}}]}';
+$schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara Kerja OneBuild","description":"Cara menemukan dan memanfaatkan informasi di OneBuild","totalSteps":3,"step":[{"@type":"HowToStep","name":"Telusuri Artikel","text":"Jelajahi daftar artikel yang tersedia di halaman Artikel."},{"@type":"HowToStep","name":"Gunakan Pencarian","text":"Masukkan kata kunci pada kolom pencarian untuk menemukan topik yang Anda butuhkan."},{"@type":"HowToStep","name":"Baca & Manfaatkan","text":"Baca artikel yang relevan dan gunakan informasinya sesuai kebutuhan Anda."}],"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Apakah OneBuild menjual barang secara langsung?","acceptedAnswer":{"@type":"Answer","text":"Tidak. OneBuild adalah situs informasi dan artikel, bukan toko online."}},{"@type":"Question","name":"Apakah konten OneBuild selalu diperbarui?","acceptedAnswer":{"@type":"Answer","text":"Kami berupaya menjaga konten tetap relevan dan memperbaruinya secara berkala sesuai kebutuhan."}},{"@type":"Question","name":"Bagaimana cara menghubungi OneBuild?","acceptedAnswer":{"@type":"Answer","text":"Silakan kunjungi halaman Hubungi Kami untuk informasi kontak."}}]}';
         $seo = [
             'schema_markup' => $schemaMarkup
         ];
         $this->view('pages/how-it-works', array_merge([
             'pageTitle' => 'Cara Kerja',
-            'metaDescription' => 'Cara kerja AristaJogja.',
+            'metaDescription' => 'Cara kerja OneBuild.',
         ], $seo));
     }
 
@@ -50,7 +50,7 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
     {
         $this->view('pages/contact', [
             'pageTitle' => 'Hubungi Kami',
-            'metaDescription' => 'Hubungi AristaJogja.',
+            'metaDescription' => 'Hubungi OneBuild.',
         ]);
     }
 
@@ -61,7 +61,7 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
     {
         $this->view('pages/privacy', [
             'pageTitle' => 'Kebijakan Privasi',
-            'metaDescription' => 'Kebijakan privasi AristaJogja.',
+            'metaDescription' => 'Kebijakan privasi OneBuild.',
         ]);
     }
 
@@ -72,7 +72,7 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
     {
         $this->view('pages/terms', [
             'pageTitle' => 'Syarat & Ketentuan',
-            'metaDescription' => 'Syarat dan ketentuan AristaJogja.',
+            'metaDescription' => 'Syarat dan ketentuan OneBuild.',
         ]);
     }
 
@@ -83,7 +83,7 @@ $schemaMarkup = '{"@context":"https://schema.org","@type":"HowTo","name":"Cara K
     {
         $this->view('pages/disclosure', [
             'pageTitle' => 'Pengungkapan Afiliasi',
-            'metaDescription' => 'Pengungkapan afiliasi AristaJogja.',
+            'metaDescription' => 'Pengungkapan afiliasi OneBuild.',
         ]);
     }
 }

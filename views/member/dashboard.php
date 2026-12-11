@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $base = '';
 if (isset($GLOBALS['base'])) {
     $base = $GLOBALS['base'];
@@ -83,7 +83,7 @@ if (!isset($displayName)) {
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <h2 class="h4 mb-3">Jelajahi Artikel</h2>
-                <p class="text-muted mb-3">Temukan bacaan terbaru dan informasi bermanfaat dari AristaJogja.</p>
+                <p class="text-muted mb-3">Temukan bacaan terbaru dan informasi bermanfaat dari OneBuild.</p>
                 <a class="btn btn-primary" href="<?= $base ?>/artikel">
                     <i class="bi bi-journal-text me-2"></i>Lihat Artikel
                 </a>

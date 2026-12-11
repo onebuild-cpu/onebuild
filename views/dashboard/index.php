@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $base = '';
 if (isset($GLOBALS['base'])) {
     $base = $GLOBALS['base'];
@@ -9,12 +9,12 @@ if (isset($GLOBALS['csp_nonce'])) {
 }
 // Set a default page title only if the controller did not provide one
 if (!isset($pageTitle)) {
-    $pageTitle = 'AristaJogja';
+    $pageTitle = 'OneBuild';
 }
 
 // Set a default meta description only if the controller did not provide one
 if (!isset($metaDescription)) {
-     $metaDescription = 'AristaJogja dashboard';
+     $metaDescription = 'OneBuild dashboard';
 }
 if (!isset($articleCount)) {
     $articleCount = 0;

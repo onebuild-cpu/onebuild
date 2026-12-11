@@ -1,4 +1,4 @@
-</main>
+﻿</main>
 
     <?php
     $base = '';
@@ -19,8 +19,8 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-3 mb-4">
-                    <p class="h5 fw-bold mb-3"><span class="brand-arista">Arista</span><span class="brand-jogja">Jogja</span></p>
-                    <p class="small">AristaJogja adalah wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.</p>
+                    <p class="h5 fw-bold mb-3"><span class="brand-one">One</span><span class="brand-build">Build</span></p>
+                    <p class="small">OneBuild adalah wadah informasi, artikel, dan layanan digital untuk kebutuhan Anda.</p>
                     <div class="d-flex gap-3">
                         <a href="#" class="text-light" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
                         <a href="#" class="text-light" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
@@ -67,8 +67,8 @@
             <hr class="border-secondary">
 
             <div class="text-center small">
-                <p class="mb-1">&copy; <?= date('Y') ?> AristaJogja. Hak cipta dilindungi.</p>
-                <p class="text-white-50 mb-0">AristaJogja menyajikan informasi dan artikel yang dapat berubah sewaktu-waktu.</p>
+                <p class="mb-1">&copy; <?= date('Y') ?> OneBuild. Hak cipta dilindungi.</p>
+                <p class="text-white-50 mb-0">OneBuild menyajikan informasi dan artikel yang dapat berubah sewaktu-waktu.</p>
             </div>
         </div>
     </footer>

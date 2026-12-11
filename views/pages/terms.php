@@ -25,7 +25,7 @@ if (!isset($metaDescription)) {
     <hr>
 
     <h2 class="h4 mt-4">Penerimaan Syarat</h2>
-    <p>Dengan mengakses AristaJogja, Anda menyetujui syarat dan ketentuan ini.</p>
+    <p>Dengan mengakses OneBuild, Anda menyetujui syarat dan ketentuan ini.</p>
 
     <h2 class="h4 mt-4">Penggunaan Situs</h2>
     <p>Anda setuju untuk menggunakan situs ini hanya untuk tujuan yang sah dan tidak melanggar hukum.</p>
@@ -34,10 +34,10 @@ if (!isset($metaDescription)) {
     <p>Kami berusaha menyajikan informasi yang akurat. Namun, konten dapat berubah sewaktu-waktu tanpa pemberitahuan terlebih dahulu.</p>
 
     <h2 class="h4 mt-4">Hak Kekayaan Intelektual</h2>
-    <p>Seluruh konten, desain, dan antarmuka di AristaJogja adalah milik kami dan dilindungi oleh hukum. Seluruh logo merek yang ditampilkan di situs ini adalah milik masing-masing pemiliknya.</p>
+    <p>Seluruh konten, desain, dan antarmuka di OneBuild adalah milik kami dan dilindungi oleh hukum. Seluruh logo merek yang ditampilkan di situs ini adalah milik masing-masing pemiliknya.</p>
 
     <h2 class="h4 mt-4">Batasan Tanggung Jawab</h2>
-    <p>AristaJogja tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi di situs ini.</p>
+    <p>OneBuild tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi di situs ini.</p>
 </div>
 </div>
 </div>

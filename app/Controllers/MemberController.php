@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace App\Controllers;
 
 use PDO;
@@ -178,7 +178,7 @@ class MemberController extends Controller
         }
 
         $segmentLabel = 'all';
-        $filename = 'aristajogja-' . $platform . '-audience-' . $segmentLabel . '-' . $timeframe . '-' . date('Ymd') . '.csv';
+        $filename = 'OneBuild-' . $platform . '-audience-' . $segmentLabel . '-' . $timeframe . '-' . date('Ymd') . '.csv';
 
         header('Content-Type: text/csv; charset=UTF-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
