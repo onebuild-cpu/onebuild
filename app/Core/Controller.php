@@ -143,6 +143,37 @@ abstract class Controller
             throw new Exception('Invalid file type. Allowed: JPG, PNG, GIF, WebP');
         }
 
+        // Cek dimensi SEBELUM decode penuh oleh GD. File kecil terkompresi
+        // (mis. PNG 27 KB beresolusi 15000x15000 px) bisa meledakkan memori
+        // saat GD menyimpannya sebagai bitmap mentah (lebar x tinggi x ~4 byte
+        // plus overhead internal GD), jauh melebihi memory_limit PHP.
+        //
+        // Batas piksel dihitung dari memory_limit aktual di runtime (bukan
+        // angka statis), karena tiap hosting shared punya nilai berbeda.
+        // 75% dari memory_limit disisakan untuk proses decode gambar, dan
+        // dibagi ~4.5 byte/piksel (estimasi realistis GD truecolor+alpha).
+        $dimensions = @getimagesize($file['tmp_name']);
+        if ($dimensions === false) {
+            throw new Exception('Failed to read image dimensions');
+        }
+        [$imgWidth, $imgHeight] = $dimensions;
+
+        $memoryLimitStr = (string) ini_get('memory_limit');
+        $memoryLimitBytes = self::parseMemoryLimit($memoryLimitStr);
+        if ($memoryLimitBytes <= 0) {
+            // -1 (unlimited) atau gagal parse: pakai asumsi aman 128 MB
+            $memoryLimitBytes = 128 * 1024 * 1024;
+        }
+        $bytesPerPixelEstimate = 4.5;
+        $maxPixelsByMemory = (int) floor(($memoryLimitBytes * 0.75) / $bytesPerPixelEstimate);
+        // Batas atas tambahan 50 MP agar tidak longgar berlebihan walau
+        // memory_limit dikonfigurasi sangat besar.
+        $maxPixels = min($maxPixelsByMemory, 50_000_000);
+
+        if ($imgWidth * $imgHeight > $maxPixels) {
+            throw new Exception('Image resolution is too large to process.');
+        }
+
         $source = null;
         if ($mime === 'image/jpeg') {
             $source = imagecreatefromjpeg($file['tmp_name']);
@@ -190,6 +221,29 @@ abstract class Controller
         }
 
         return '/' . $relativeDir . '/' . $filename;
+    }
+
+    /**
+     * Ubah nilai memory_limit php.ini (mis. "128M", "1G", "512K", "-1") menjadi byte.
+     * Mengembalikan -1 jika tidak terbatas, atau 0 jika gagal di-parse.
+     */
+    private static function parseMemoryLimit(string $value): int
+    {
+        $value = trim($value);
+        if ($value === '' || $value === '-1') {
+            return -1;
+        }
+        if (!preg_match('/^(\d+)([KMG]?)$/i', $value, $m)) {
+            return 0;
+        }
+        $number = (int) $m[1];
+        $unit = strtoupper($m[2]);
+        return match ($unit) {
+            'G' => $number * 1024 * 1024 * 1024,
+            'M' => $number * 1024 * 1024,
+            'K' => $number * 1024,
+            default => $number,
+        };
     }
 }
 

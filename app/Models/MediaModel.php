@@ -7,6 +7,12 @@ class MediaModel extends Model
 {
     protected string $table = 'media_assets';
 
+    // Tabel media_assets (migrasi 005) hanya punya kolom created_at, tidak
+    // ada updated_at. Model::insert()/update() di base class mengisi
+    // updated_at secara otomatis saat $timestamps = true (default), sehingga
+    // setiap insert/update gagal dengan "Unknown column 'updated_at'".
+    protected bool $timestamps = false;
+
     public function findAllLatest(string $search = ''): array
     {
         if ($search !== '') {

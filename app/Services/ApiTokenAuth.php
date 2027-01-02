@@ -24,7 +24,7 @@ final class ApiTokenAuth
 
         $tokenHash = hash('sha256', $raw);
         $stmt = $this->pdo->prepare(
-            'SELECT id, name, scopes_json, allowed_entities_json, rate_limit_per_min, revoked_at,
+            'SELECT id, name, token_hash, scopes_json, allowed_entities_json, rate_limit_per_min, revoked_at,
                     (expires_at IS NOT NULL AND expires_at <= NOW()) AS is_expired
              FROM api_tokens
              WHERE token_hash = :hash

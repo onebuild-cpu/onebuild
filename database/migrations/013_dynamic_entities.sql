@@ -12,20 +12,14 @@ CREATE TABLE IF NOT EXISTS `entity_schemas` (
   UNIQUE KEY `uniq_entity_table` (`table_name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `entity_relations` (
-  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `source_entity_id` BIGINT UNSIGNED NOT NULL,
-  `target_entity_id` BIGINT UNSIGNED NOT NULL,
-  `relation_type` ENUM('one_to_many', 'many_to_one', 'many_to_many') NOT NULL DEFAULT 'many_to_one',
-  `fk_column` VARCHAR(64) NOT NULL,
-  `on_delete_rule` ENUM('RESTRICT', 'CASCADE', 'SET_NULL') NOT NULL DEFAULT 'RESTRICT',
-  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_rel_source` (`source_entity_id`),
-  KEY `idx_rel_target` (`target_entity_id`),
-  CONSTRAINT `fk_rel_source` FOREIGN KEY (`source_entity_id`) REFERENCES `entity_schemas` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_rel_target` FOREIGN KEY (`target_entity_id`) REFERENCES `entity_schemas` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- entity_relations TIDAK dibuat di sini.
+-- Tabel ini didefinisikan di 014_entity_relations.sql dengan skema
+-- (parent_table/child_table/parent_column/child_column) yang dipakai oleh
+-- EntitySchemaRegistry.php, QueryCompiler.php, dan EntityWriter.php.
+-- Migrasi ini sebelumnya membuat tabel entity_relations dengan skema lain
+-- (source_entity_id/target_entity_id) yang tidak dipakai kode manapun, dan
+-- karena CREATE TABLE IF NOT EXISTS, itu membuat 014 menjadi no-op dan
+-- seluruh query relasi dinamis gagal dengan "Unknown column".
 
 CREATE TABLE IF NOT EXISTS `api_tokens` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

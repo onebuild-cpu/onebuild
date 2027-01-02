@@ -306,6 +306,15 @@ $GLOBALS['app_env'] = $appEnv;
 set_exception_handler(function ($exception) {
     error_log("Uncaught Exception: " . $exception->getMessage() . " in " . $exception->getFile() . ":" . $exception->getLine());
     while (ob_get_level() > 0) { ob_end_clean(); }
+    if (($GLOBALS['app_env'] ?? '') === 'local') {
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=UTF-8');
+        echo "DEBUG MODE - Exception Detail:\n\n";
+        echo get_class($exception) . ": " . $exception->getMessage() . "\n";
+        echo "File: " . $exception->getFile() . ":" . $exception->getLine() . "\n\n";
+        echo "Stack trace:\n" . $exception->getTraceAsString() . "\n";
+        exit();
+    }
     if (!headers_sent()) {
         http_response_code(500);
         header('Content-Type: text/html; charset=UTF-8');

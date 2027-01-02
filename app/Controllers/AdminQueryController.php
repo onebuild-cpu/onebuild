@@ -46,7 +46,9 @@ class AdminQueryController extends Controller
 
     public function store(): void
     {
-        $this->requireAdmin();
+        // Menyimpan query custom bisa menghasilkan <script> yang tampil dengan
+        // nonce CSP sah lewat shortcode di Site Page. Dibatasi ke root saja.
+        $this->requireRoot();
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Method Not Allowed'); }
         CsrfProtection::requireValidToken();
         $data = $this->collectAndValidate();
@@ -80,7 +82,8 @@ class AdminQueryController extends Controller
 
     public function update(int $id): void
     {
-        $this->requireAdmin();
+        // Sama seperti store(): hanya root yang boleh mengubah isi query custom.
+        $this->requireRoot();
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Method Not Allowed'); }
         CsrfProtection::requireValidToken();
         $existing = $this->model->find($id);

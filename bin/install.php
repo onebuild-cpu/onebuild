@@ -43,12 +43,79 @@ function envValue(string $key, string $default = ''): string
 }
 
 function splitSqlStatements(string $sql): array {
+    // Hapus BOM UTF-8 di awal file, jika ada (migrasi 014 dan berkas lain yang
+    // disimpan oleh editor Windows sering membawa BOM ini).
+    if (substr($sql, 0, 3) === "\xEF\xBB\xBF") {
+        $sql = substr($sql, 3);
+    }
+
     $delimiter = ';';
     $statements = [];
     $current = '';
     $len = strlen($sql);
     $i = 0;
+
+    // State quote: null = di luar string, atau salah satu dari ' " `
+    $quoteChar = null;
+
     while ($i < $len) {
+        $ch = $sql[$i];
+
+        // Di dalam string literal: salin apa adanya sampai ketemu penutup,
+        // dan jangan proses DELIMITER atau pemisah statement di sini.
+        if ($quoteChar !== null) {
+            $current .= $ch;
+            if ($ch === '\\' && $quoteChar !== '`' && $i + 1 < $len) {
+                // escape char (mis. \' atau \") ikut disalin, lalu lompat 2 karakter
+                $current .= $sql[$i + 1];
+                $i += 2;
+                continue;
+            }
+            if ($ch === $quoteChar) {
+                // Quote ganda (''  atau "" atau ``) berarti literal quote, bukan penutup
+                if ($i + 1 < $len && $sql[$i + 1] === $quoteChar) {
+                    $current .= $sql[$i + 1];
+                    $i += 2;
+                    continue;
+                }
+                $quoteChar = null;
+            }
+            $i++;
+            continue;
+        }
+
+        // Komentar baris: -- ... atau # ... sampai akhir baris
+        if (($ch === '-' && substr($sql, $i, 2) === '--') || $ch === '#') {
+            $nl = strpos($sql, "\n", $i);
+            if ($nl === false) {
+                $i = $len;
+            } else {
+                $current .= substr($sql, $i, $nl - $i + 1);
+                $i = $nl + 1;
+            }
+            continue;
+        }
+
+        // Komentar blok: /* ... */
+        if ($ch === '/' && substr($sql, $i, 2) === '/*') {
+            $end = strpos($sql, '*/', $i + 2);
+            if ($end === false) {
+                $i = $len;
+            } else {
+                $current .= substr($sql, $i, $end - $i + 2);
+                $i = $end + 2;
+            }
+            continue;
+        }
+
+        // Masuk ke string literal
+        if ($ch === "'" || $ch === '"' || $ch === '`') {
+            $quoteChar = $ch;
+            $current .= $ch;
+            $i++;
+            continue;
+        }
+
         // Cek DELIMITER di awal baris (abaikan spasi/tab/komentar sebelumnya)
         $rest = substr($sql, $i);
         if (preg_match('/^\s*DELIMITER\s+(\S+)/i', $rest, $m)) {
@@ -62,6 +129,7 @@ function splitSqlStatements(string $sql): array {
             $i += strlen($m[0]);
             continue;
         }
+
         $dlen = strlen($delimiter);
         if (substr($sql, $i, $dlen) === $delimiter) {
             $trimmed = trim($current);
@@ -72,9 +140,11 @@ function splitSqlStatements(string $sql): array {
             $i += $dlen;
             continue;
         }
-        $current .= $sql[$i];
+
+        $current .= $ch;
         $i++;
     }
+
     $trimmed = trim($current);
     if ($trimmed !== '') {
         $statements[] = $trimmed;
