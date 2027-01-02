@@ -1,0 +1,4 @@
+.navbar .navbar-nav .nav-link {
+    white-space: nowrap !important;
+    flex-shrink: 0;
+}

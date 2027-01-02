@@ -1,0 +1,91 @@
+Options -Indexes -FollowSymLinks +SymLinksIfOwnerMatch
+
+# ==========================================
+# MIME Types untuk Aset 3D & WASM
+# ==========================================
+<IfModule mod_mime.c>
+    AddType model/gltf-binary .glb
+    AddType model/gltf+json .gltf
+    AddType application/wasm .wasm
+    AddType image/vnd.radiance .hdr
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Remove server identification
+    Header unset X-Powered-By
+    
+    # Security headers for all responses, including static files served without PHP
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" env=HTTPS
+
+    # Default no-cache for dynamic content (PHP/HTML)
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires 0
+
+    # Caching for static assets (1 day)
+    <FilesMatch "\.(css|jpg|jpeg|png|gif|webp|svg|ico|woff|woff2|ttf|eot)$">
+        Header set Cache-Control "public, max-age=86400"
+        Header unset Pragma
+        Header unset Expires
+    </FilesMatch>
+
+    # Caching jangka panjang untuk aset 3D, WASM, & JS (30 hari)
+    <FilesMatch "\.(glb|gltf|hdr|wasm|bin|js)$">
+        Header set Cache-Control "public, max-age=2592000, immutable"
+        Header unset Pragma
+        Header unset Expires
+    </FilesMatch>
+</IfModule>
+
+# Return 410 Gone immediately for legacy WordPress & WooCommerce paths
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Legacy WordPress directories & files
+    RewriteRule ^wp-(content|admin|includes)/ - [G,L]
+    RewriteRule ^xmlrpc\.php$ - [G,L]
+
+    # Legacy WooCommerce product & taxonomy paths
+    RewriteRule ^(produk|product|product-category|product-tag|tag)/ - [G,L]
+
+    # Legacy WordPress REST API query strings
+    RewriteCond %{QUERY_STRING} (^|&)rest_route= [NC]
+    RewriteRule ^ - [G,L]
+</IfModule>
+
+# Kompresi (Gzip) termasuk aset 3D & WASM
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/css application/javascript text/html
+    AddOutputFilterByType DEFLATE model/gltf-binary model/gltf+json application/wasm image/vnd.radiance application/octet-stream
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Pass the Authorization header to PHP. Must run before the front controller rule.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Deny access to sensitive folders
+    RewriteRule ^(app|backup|config|process|vendor|views)(/.*)?$ - [F,L]
+
+    # Allow direct access to existing files and folders
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Handle Front Controller
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Prevent access to sensitive files
+<FilesMatch "(^\.env|\.(htaccess|htpasswd|ini|log|sh|inc|bak|sql)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

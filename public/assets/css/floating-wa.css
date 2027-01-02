@@ -1,0 +1,189 @@
+.ob-wa-wrap {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 1050;
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+}
+
+.ob-wa-menu {
+  position: absolute;
+  right: 0;
+  bottom: 68px;
+  width: 264px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45);
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ob-wa-wrap.open .ob-wa-menu {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.ob-wa-header {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.ob-wa-direct {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(22, 163, 74, 0.16);
+  color: #f8fafc;
+  text-decoration: none;
+  margin-bottom: 8px;
+  transition: background 0.15s ease;
+}
+
+.ob-wa-direct:hover {
+  background: rgba(22, 163, 74, 0.28);
+  color: #ffffff;
+}
+
+.ob-wa-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.ob-wa-title {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ob-wa-sub {
+  display: block;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  line-height: 1.25;
+}
+
+.ob-wa-form input,
+.ob-wa-form textarea {
+  width: 100%;
+  font-size: 0.78rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: #1e293b;
+  color: #f8fafc;
+  padding: 7px 9px;
+  margin-bottom: 6px;
+}
+
+.ob-wa-form textarea {
+  resize: vertical;
+  min-height: 58px;
+}
+
+.ob-wa-send {
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ob-wa-send:hover {
+  background: #15803d;
+}
+
+.ob-wa-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+  color: #ffffff;
+  font-size: 1.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(22, 163, 74, 0.4);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ob-wa-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(22, 163, 74, 0.5);
+}
+
+.ob-wa-icon-close {
+  display: none;
+}
+
+.ob-wa-wrap.open .ob-wa-icon-open {
+  display: none;
+}
+
+.ob-wa-wrap.open .ob-wa-icon-close {
+  display: inline-block;
+}
+
+@media (max-width: 575.98px) {
+  .ob-wa-wrap {
+    right: 14px;
+    bottom: 14px;
+  }
+  .ob-wa-btn {
+    width: 52px;
+    height: 52px;
+    font-size: 1.4rem;
+  }
+}
+.ob-wa-ai {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(14, 165, 233, 0.16);
+  color: #f8fafc;
+  text-decoration: none;
+  margin-bottom: 8px;
+  transition: background 0.15s ease;
+}
+
+.ob-wa-ai:hover {
+  background: rgba(14, 165, 233, 0.28);
+  color: #ffffff;
+}
+
+.ob-wa-badge-ai {
+  background: #0284c7;
+}
+.ob-wa-wrap, .ob-wa-wrap * { box-sizing: border-box; }
+.ob-wa-wrap input, .ob-wa-wrap textarea { outline: none; resize: vertical; }
+

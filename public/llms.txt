@@ -1,0 +1,14 @@
+# OneBuild
+
+> OneBuild (onebuild.test) is an Indonesian information, article, and digital services site presenting editorial articles and searchable content in Bahasa Indonesia.
+
+## Core Sections
+- [Home](https://onebuild.test/): Overview of OneBuild and the latest published articles.
+- [Articles](https://onebuild.test/artikel): Information, guides, and editorial articles in Bahasa Indonesia.
+- [About](https://onebuild.test/about): Who we are and what OneBuild publishes.
+- [Contact](https://onebuild.test/contact): How to reach the OneBuild team.
+
+## Sitemaps
+- [Main Sitemap](https://onebuild.test/sitemap.xml)
+- [Articles Sitemap](https://onebuild.test/sitemap-articles.xml)
+- [Search Landing Pages Sitemap](https://onebuild.test/sitemap-search.xml)

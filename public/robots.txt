@@ -1,0 +1,43 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /member
+Disallow: /login
+Disallow: /register
+Disallow: /auth/
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: QwenBot
+Allow: /
+
+User-agent: Qwen-User
+Allow: /
+
+User-agent: TongyiBot
+Allow: /
+
+User-agent: AliyunBot
+Allow: /
+
+User-agent: DeepSeekBot
+Allow: /
+
+Sitemap: https://onebuild.test/sitemap.xml
+Sitemap: https://onebuild.test/sitemap-articles.xml
+Sitemap: https://onebuild.test/sitemap-search.xml
+Sitemap: https://onebuild.test/sitemap-pages.xml
+Sitemap: https://onebuild.test/sitemap-search.xml
